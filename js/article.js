@@ -1,5 +1,5 @@
 import { db, F } from "./firebase.js";
-import { mountChrome, $, esc, fmtDate, fmtDateTime, md, photoHTML, langOf, tagHTML, rowHTML, safeUrl } from "./common.js?v=5";
+import { mountChrome, $, esc, fmtDate, fmtDateTime, md, photoHTML, langOf, tagHTML, rowHTML, safeUrl } from "./common.js?v=6";
 
 mountChrome({});
 const id = new URLSearchParams(location.search).get("id");
@@ -44,7 +44,7 @@ function render(a) {
     <p class="stand"${langOf(a)}>${esc(a.summary)}</p>
     <div class="byline"><span>By ${esc(a.author || (isAI ? "FvcktheRules AI" : "FvcktheRules"))}${a.status !== "published" ? " — not published yet (only you can see this)" : ""}</span><span>${minutes} min read</span></div>
     <div class="prose"${langOf(a)}>${md(a.content)}</div>
-    ${isAI ? `<div class="notice" style="margin-top:28px"><strong>AI-generated summary.</strong> Written by AI from public reporting on ${esc(fmtDateTime(a.createdAt))}${a.reviewed ? ", then reviewed by an editor" : ""}. News changes fast, so check the sources below for the latest.</div>` : ""}
+    ${isAI ? `<div class="notice"><strong>AI-generated summary.</strong> Written by AI from public reporting on ${esc(fmtDateTime(a.createdAt))}${a.reviewed ? ", then reviewed by an editor" : ""}. News changes fast, so check the sources below for the latest.</div>` : ""}
     ${sources.length ? `<section class="sources"><h2>Sources</h2><ul>${sources.map((u) => `<li><a href="${esc(u)}" target="_blank" rel="noopener noreferrer nofollow">${esc(host(u))}</a></li>`).join("")}</ul></section>` : ""}
     <div class="share"><button class="btn ghost sm" id="shareBtn">Share this story</button></div></div>`;
   $("#shareBtn").addEventListener("click", async (e) => {
@@ -59,6 +59,6 @@ async function related(a) {
     const all = snap.docs.map((d) => ({ id: d.id, ...d.data() })).filter((x) => x.id !== a.id);
     const pick = [...all.filter((x) => x.category === a.category), ...all.filter((x) => x.category !== a.category)].slice(0, 3);
     if (!pick.length) return;
-    $("#more").innerHTML = `<h2>More stories</h2>${pick.map((x) => rowHTML(x, { date: true })).join("")}`;
+    $("#more").innerHTML = `<div class="col"><h2>More stories</h2>${pick.map((x) => rowHTML(x, { date: true })).join("")}</div>`;
   } catch {}
 }

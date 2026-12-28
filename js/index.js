@@ -1,5 +1,5 @@
 import { db, F } from "./firebase.js";
-import { mountChrome, $, esc, dayLabel, catLabel, photoHTML, langOf, tagHTML, rowHTML, errBox } from "./common.js?v=5";
+import { mountChrome, $, esc, dayLabel, catLabel, photoHTML, langOf, tagHTML, rowHTML, errBox } from "./common.js?v=6";
 
 const cat = new URLSearchParams(location.search).get("cat");
 mountChrome({ active: cat || "latest" });
@@ -21,7 +21,7 @@ async function load() {
 function render(items, all) {
   const title = `<h1 class="${cat ? "page-title" : "vh"}">${esc(cat ? catLabel(cat) : "Latest stories")}</h1>`;
   if (!items.length) {
-    top.innerHTML = `<div class="wrap">${title}<p style="margin:0;padding-bottom:44px">No stories in this section yet.${all.length ? " Here is the latest from the other sections." : " Check back soon."}</p></div>`;
+    top.innerHTML = `<div class="wrap">${title}<p class="page-sub">No stories in this section yet.${all.length ? " Here is the latest from the other sections." : " Check back soon."}</p></div>`;
     if (all.length) list(all);
     return;
   }
@@ -37,12 +37,15 @@ function render(items, all) {
 function list(items) {
   let shown = history.state?.shown || STEP;
   const draw = () => {
-    let day = "", photos = 0;
-    feed.innerHTML = items.slice(0, shown).map((a) => {
+    const days = [];
+    let photos = 0;
+    items.slice(0, shown).forEach((a) => {
       const label = dayLabel(a.publishedAt || a.createdAt);
-      const head = label === day ? "" : `<h2 class="day">${esc((day = label))}</h2>`;
-      return head + rowHTML(a, { wide: !!a.image && photos++ % 4 === 2 });   // every fourth photo runs large
-    }).join("") + (items.length > shown ? `<button class="btn ghost more-btn" id="moreBtn">Show more stories</button>` : "");
+      if (days.at(-1)?.label !== label) days.push({ label, rows: "" });
+      days.at(-1).rows += rowHTML(a, { wide: !!a.image && photos++ % 4 === 2 });   // every fourth photo runs large
+    });
+    feed.innerHTML = days.map((d) => `<section class="group"><div class="wrap"><h2 class="day">${esc(d.label)}</h2><div class="rows">${d.rows}</div></div></section>`).join("")
+      + (items.length > shown ? `<p class="wrap more-row"><button class="btn ghost" id="moreBtn">Show more stories</button></p>` : "");
     $("#moreBtn")?.addEventListener("click", () => {
       const from = shown; shown += STEP;
       history.replaceState({ ...history.state, shown }, "");

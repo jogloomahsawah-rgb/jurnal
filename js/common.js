@@ -189,13 +189,13 @@ export function mountChrome({ active = "" } = {}) {
   </header>
   <div class="backdrop" id="backdrop"></div>
   <aside class="drawer" id="drawer" aria-label="Menu">
-    <div class="drawer-head"><strong style="font:900 1.6rem var(--head)">Menu</strong><button id="drawerClose">Close</button></div>
+    <div class="drawer-head"><strong>Menu</strong><button id="drawerClose">Close</button></div>
     <p class="dgroup first">Journal</p>
     <a class="dlink" href="index.html"${active === "latest" ? ' aria-current="page"' : ""}>Latest</a>
     ${CATS.map(([k, l]) => `<a class="dlink" href="index.html?cat=${k}"${active === k ? ' aria-current="page"' : ""}>${l}</a>`).join("")}
     <a class="dlink" href="discussion.html"${active === "discussion" ? ' aria-current="page"' : ""}>Discussion</a>
     <p class="dgroup">Main store · fucktherules.my.id</p>
-    ${MAIN_LINKS.map(([l, u]) => `<a class="dlink small" href="${u}">${l} ↗</a>`).join("")}
+    ${MAIN_LINKS.map(([l, u]) => `<a class="dlink small" href="${u}">${l}</a>`).join("")}
   </aside>
   <dialog id="authDlg" data-mode="signin"><div class="dlg">
     <div class="dlg-head"><h2>Join the conversation</h2><button class="btn ghost sm" id="authClose" aria-label="Close">Close</button></div>
