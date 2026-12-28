@@ -1,7 +1,7 @@
 // Read feeds → write → find a photo → save to Firestore. Runs on GitHub Actions at 06:00 and 15:00 WIB.
 // Needs env: GEMINI_API_KEY, FIREBASE_SERVICE_ACCOUNT (JSON). Optional: GEMINI_MODEL (comma-separated), ARTICLE_LANG.
 import { openDb, FieldValue, Timestamp } from "./db.mjs";
-import { SLOTS, loadFeeds, pick } from "./feeds.mjs";
+import { SLOTS, loadFeeds, pick, enrich } from "./feeds.mjs";
 import { writeBrief, GeminiError } from "./writer.mjs";
 import { findPhoto } from "./images.mjs";
 
@@ -29,6 +29,7 @@ export async function run(db, { key, lang = "Indonesian", pause = 5000, wait, no
     const items = pick(slot, feeds, usedLinks, +now);
     if (!items.length) { console.log("no fresh items:", slot.topic); continue; }
     try {
+      await enrich(items);
       const art = await writeBrief(slot, items, (recentByCat[slot.category] || []).slice(0, 30), { key, lang, now, wait });
       if (!art) { console.log("skip:", slot.topic); continue; }
       const photo = await findPhoto(art, slot, usedPhotos);

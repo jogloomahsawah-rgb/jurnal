@@ -16,7 +16,8 @@ export function readFile(page) {
   const m = i.extmetadata || {}, license = plain(m.LicenseShortName?.value);
   if (i.mime !== "image/jpeg" || i.width < 700 || !FREE.test(license)) return null;
   const licenseUrl = /^https?:\/\//.test(m.LicenseUrl?.value || "") ? m.LicenseUrl.value : "";
-  return { image: i.thumburl || i.url, imageCredit: { src: i.thumburl || i.url, author: (plain(m.Artist?.value) || "Unknown author").slice(0, 90), license, licenseUrl, page: i.descriptionurl } };
+  const src = String(i.thumburl || i.url).split("?")[0];
+  return { image: src, imageCredit: { src, author: (plain(m.Artist?.value) || "Unknown author").slice(0, 90), license, licenseUrl, page: i.descriptionurl } };
 }
 
 /** Free main photo of one Wikipedia article, or null. */

@@ -1,6 +1,6 @@
 import { test, beforeEach, afterEach } from "node:test";
 import assert from "node:assert/strict";
-import { parseFeed, pick, SLOTS, FEEDS, plain } from "../feeds.mjs";
+import { parseFeed, pick, SLOTS, FEEDS, plain, robotsAllow, pageText } from "../feeds.mjs";
 import { unsupportedFigures, writeBrief, resetModels, MODELS } from "../writer.mjs";
 import { readFile, findPhoto } from "../images.mjs";
 import { readRetention, expired, KEEP_NEWEST } from "../retention.mjs";
@@ -39,6 +39,8 @@ beforeEach(() => {
     if (u.includes("generativelanguage")) return reply.gemini(u, o);
     if (u.includes("en.wikipedia.org")) return json(reply.wiki ? reply.wiki(new URL(u).searchParams.get("titles")) : { query: { pages: [{ missing: true }] } });
     if (u.includes("commons.wikimedia.org")) return json(reply.commons ? reply.commons(new URL(u).searchParams.get("titles")) : info());
+    if (reply.page && u.endsWith("/robots.txt")) return new Response(reply.robots || "");
+    if (reply.page && u.startsWith("https://page.id/")) return new Response(reply.page, { headers: { "content-type": "text/html" } });
     const name = Object.keys(FEEDS).find((k) => FEEDS[k] === u);
     return reply.feed?.[name] ? new Response(reply.feed[name]) : new Response("no", { status: 503 });
   };
@@ -124,6 +126,18 @@ test("run: all feeds down ends red; paused agent stays green; nothing new stays 
   assert.notEqual((await run(fakeDb({ "settings/news": { agentEnabled: false } }), { key: "k", now: NOW, stamp, since })).ok, false);
   reply.feed = feedOK;
   assert.equal((await run(fakeDb(), { key: "k", pause: 0, now: NOW, stamp, since })).ok, true);
+});
+
+test("pages: robots.txt is followed, menus and scripts are dropped", async () => {
+  const r = "User-agent: GPTBot\nDisallow: /\n\nUser-agent: *\nDisallow: /search\nDisallow: /*.pdf$\nAllow: /search/ok";
+  assert.equal(robotsAllow(r, "/bola/1"), true); assert.equal(robotsAllow(r, "/search?q=1"), false);
+  assert.equal(robotsAllow(r, "/search/ok"), true); assert.equal(robotsAllow(r, "/a.pdf"), false); assert.equal(robotsAllow("User-agent: a\nUser-agent: *\nDisallow: /", "/x"), false);
+  const long = "Persib Bandung ditahan imbang PSIM di Stadion GBLA pada Minggu malam.";
+  assert.equal(pageText(`<nav><p>${long} menu</p></nav><p>pendek</p><p class="a">${long}</p><p>${long}</p><script>"<p>${long}x</p>"</script>`), long);
+  reply.feed = { cnnSport: feedOK.cnnSport.replace("cnn.id", "page.id") }; reply.page = `<p>Laga ditonton 45.812 orang di stadion, kata panitia pertandingan itu.</p>`;
+  reply.gemini = () => gem(art({ content: "Laga itu disaksikan 45.812 penonton." }));
+  let db = fakeDb(); await run(db, { key: "k", pause: 0, now: NOW, stamp, since });
+  assert.equal(Object.values(db.docs)[0].status, "published", "figures from the page count as sourced");
 });
 
 test("writer: cut-off reply is reported as such", async () => {

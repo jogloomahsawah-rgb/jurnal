@@ -11,7 +11,7 @@ Rules:
 - Say when it happened. Today is ${today} (Asia/Jakarta).
 - Neutral tone. Attribute claims to the outlet ("menurut BBC"). For politics: no opinion, no endorsement, no speculation, no loaded wording.
 - Write in your own words. Never copy sentences. No quotes longer than a few words.
-- content: Markdown, 90 to 220 words, with the sections "## Apa yang terjadi" and "## Kenapa penting" (translate the headings if the language is not Indonesian). Short items make a short brief. Do not pad.
+- content: Markdown, 90 to 260 words depending on how much the items say, with the sections "## Apa yang terjadi" and "## Kenapa penting" (translate the headings if the language is not Indonesian). Short items make a short brief. Do not pad.
 - title: max 110 characters. summary: one sentence, max 240 characters.
 - items: the numbers of the items you used (1 to 4).
 - photos: up to 3 exact titles of English Wikipedia articles whose main photo would suit this story, best first: the main person named in the items, then the stadium, city or building. kind is "person" or "place". For crime, death, illness, accidents or private people give places only.`;
