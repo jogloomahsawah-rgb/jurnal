@@ -77,13 +77,6 @@ function pitch(seed) {
 }
 export const coverHTML = (a) =>
   `<div class="cover">${a.image ? `<img src="${esc(a.image)}" alt="" loading="lazy" referrerpolicy="no-referrer" onerror="this.remove()">` : `<div class="pitch">${pitch(a.id || a.title)}</div>`}</div>`;
-/* licence line for free photos. It belongs to one photo, so it disappears when an editor changes the image link. */
-export function creditHTML(a) {
-  const c = a.imageCredit;
-  if (!a.image || !c || c.src !== a.image) return "";
-  const link = (u, t) => (safeUrl(u) ? `<a href="${esc(safeUrl(u))}" target="_blank" rel="noopener noreferrer nofollow">${esc(t)}</a>` : esc(t));
-  return `<p class="credit">Archive photo${c.subject ? ` of ${esc(c.subject)}` : ""}: ${esc(c.author)}, ${link(c.licenseUrl, c.license)}, via ${link(c.page, "Wikimedia Commons")}, cropped.</p>`;
-}
 export const tagHTML = (a) =>
   `<span class="tag">${esc(catLabel(a.category))}</span>${a.generatedBy === "AI" ? '<span class="tag ai">AI summary</span>' : ""}`;
 export const rowHTML = (a) => `<article class="row"><div>

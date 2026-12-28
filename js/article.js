@@ -1,5 +1,5 @@
 import { db, F } from "./firebase.js";
-import { mountChrome, $, esc, fmtDate, fmtDateTime, md, coverHTML, creditHTML, tagHTML, rowHTML, safeUrl } from "./common.js";
+import { mountChrome, $, esc, fmtDate, fmtDateTime, md, coverHTML, tagHTML, rowHTML, safeUrl } from "./common.js";
 
 mountChrome({});
 const id = new URLSearchParams(location.search).get("id");
@@ -21,6 +21,14 @@ const notFound = () => {
 })();
 
 function host(u) { try { return new URL(u).hostname.replace(/^www\./, ""); } catch { return u; } }
+
+/* licence line for free photos. It belongs to one photo, so it disappears when an editor changes the image link. */
+function creditHTML(a) {
+  const c = a.imageCredit;
+  if (!a.image || !c || c.src !== a.image) return "";
+  const link = (u, t) => (safeUrl(u) ? `<a href="${esc(safeUrl(u))}" target="_blank" rel="noopener noreferrer nofollow">${esc(t)}</a>` : esc(t));
+  return `<p class="credit">Archive photo${c.subject ? ` of ${esc(c.subject)}` : ""}: ${esc(c.author)}, ${link(c.licenseUrl, c.license)}, via ${link(c.page, "Wikimedia Commons")}, cropped.</p>`;
+}
 
 function render(a) {
   document.title = `${a.title} — FvcktheRules Journal`;
