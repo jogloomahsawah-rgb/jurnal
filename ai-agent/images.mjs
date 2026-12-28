@@ -31,18 +31,25 @@ export async function photoOf(title) {
 }
 
 const PERSON_OK = { football: /football|soccer|coach|manager|referee|player|sport/i, culture: /./, indonesia: /indonesia|politic|president|minister|business|econom|general|governor/i };
+// a football story about someone born on an island must not get a photo of the island
+const VENUE = /stadium|arena|venue|sports|football ground/i;
+// no faces next to a story about a crime or a death
+const GRIM = /pembunuhan|dibunuh|penganiayaan|pemerkosaan|perkosa|pelecehan|pencabulan|kekerasan seksual|bunuh diri|meninggal|tewas|jenazah|murder|killed|died|suicide|rape/i;
 export async function findPhoto(art, slot, used, log = console.log) {
   const text = `${art.title} ${art.summary} ${art.content}`.toLowerCase();
   const wanted = art.photos.filter((s) => s?.title).map((s) => ({ title: String(s.title).slice(0, 120), kind: s.kind }));
+  const grim = GRIM.test(text);
   const shift = used.size % Math.max(1, slot.photos.length);
   const spare = [...slot.photos.slice(shift), ...slot.photos.slice(0, shift)].map((title) => ({ title, kind: "spare" }));
   for (const s of [...wanted, ...spare]) {
+    if (grim && s.kind !== "place" && s.kind !== "spare") continue;
     try {
       // a person must be named in the story itself, so a namesake never ends up as its photo
       if (s.kind === "person" && !text.includes(s.title.replace(/\s*\(.*\)$/, "").split(" ").pop().toLowerCase())) continue;
       const f = await photoOf(s.title);
       if (!f || used.has(f.image)) continue;
       if (s.kind === "person" && !(PERSON_OK[slot.category] || /./).test(f.about)) continue;
+      if (s.kind === "place" && slot.category !== "indonesia" && !VENUE.test(f.about)) continue;
       used.add(f.image);
       return { image: f.image, imageCredit: { ...f.imageCredit, subject: f.subject } };
     } catch (e) { log("  photo:", s.title, e.message); }
