@@ -24,6 +24,7 @@ html:not(.ringkas) body:has(#lead .lead .pic) .mast{background:transparent;color
 .row .thumb .cover{aspect-ratio:169/214}
 .row h3{font-size:15.5px;font-weight:600;line-height:1.3;letter-spacing:-.01em;margin:4px 0 0}
 .row .meta{color:var(--muted);font-size:13.5px}
+.row:not(:has(.thumb)){border-top:1px solid var(--line);padding-top:12px}
 .row.wide{grid-column:1/-1;display:flex;flex-direction:column;gap:12px}
 .row.wide .thumb .cover{aspect-ratio:16/10}
 .row.wide h3{font-size:22px;font-weight:700;letter-spacing:-.025em;line-height:1.15}

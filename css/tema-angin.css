@@ -38,8 +38,8 @@ html:not(.ringkas) body:has(.story-top) .mast{background:transparent}
 .foot b{font:italic 300 clamp(50px,8vw,96px)/1 var(--head);letter-spacing:-.04em;color:var(--aksen);display:block}
 @media (max-width:999px){
   .rows .row:nth-child(even):has(.thumb),.more .row:nth-child(odd):has(.thumb){grid-template-columns:minmax(0,1fr) 128px;text-align:right}
-  .rows .row:nth-child(even) .thumb,.more .row:nth-child(odd) .thumb{order:2}
-  .rows .row:nth-child(even) .meta,.more .row:nth-child(odd) .meta{justify-content:flex-end}
+  .rows .row:nth-child(even):has(.thumb) .thumb,.more .row:nth-child(odd):has(.thumb) .thumb{order:2}
+  .rows .row:nth-child(even):has(.thumb) .meta,.more .row:nth-child(odd):has(.thumb) .meta{justify-content:flex-end}
 }
 @media (min-width:1000px){
   .logo{font-size:28px}
