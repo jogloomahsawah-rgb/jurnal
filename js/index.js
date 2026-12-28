@@ -1,5 +1,5 @@
 import { db, F } from "./firebase.js";
-import { mountChrome, $, esc, dayLabel, catLabel, photoHTML, langOf, tagHTML, rowHTML, errBox } from "./common.js?v=6";
+import { mountChrome, $, esc, dayLabel, catLabel, photoHTML, langOf, tagHTML, rowHTML, errBox } from "./common.js?v=7";
 
 const cat = new URLSearchParams(location.search).get("cat");
 mountChrome({ active: cat || "latest" });
@@ -18,6 +18,9 @@ async function load() {
   } catch (e) { console.error(e); top.innerHTML = ""; feed.innerHTML = errBox(e); }
 }
 
+/* first real word of the title, drawn big behind the photo in the Warna theme */
+const word = (t) => (String(t).match(/\p{L}{3,}/u) || ["FTR"])[0];
+
 function render(items, all) {
   const title = `<h1 class="${cat ? "page-title" : "vh"}">${esc(cat ? catLabel(cat) : "Latest stories")}</h1>`;
   if (!items.length) {
@@ -27,7 +30,7 @@ function render(items, all) {
   }
   const [lead, ...rest] = items;
   top.innerHTML = `<div class="wrap">${title}
-    <a class="lead" href="article.html?id=${esc(lead.id)}">${lead.image ? `<div class="pic">${photoHTML(lead, { sizes: "(max-width:900px) 100vw, 660px", eager: true })}</div>` : ""}
+    <a class="lead" data-kata="${esc(word(lead.title))}" style="--n:${word(lead.title).length}" href="article.html?id=${esc(lead.id)}">${lead.image ? `<div class="pic">${photoHTML(lead, { sizes: "(max-width:900px) 100vw, 660px", eager: true })}</div>` : ""}
       <div class="lead-body"><div class="meta">${tagHTML(lead)}<time>${dayLabel(lead.publishedAt)}</time></div>
       <h2${langOf(lead)}>${esc(lead.title)}</h2><p${langOf(lead)}>${esc(lead.summary)}</p></div></a></div>`;
   list(rest);
