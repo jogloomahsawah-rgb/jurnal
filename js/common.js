@@ -32,6 +32,15 @@ export const fmtDateTime = (ts) => {
   const d = toDate(ts);
   return d ? d.toLocaleString("en-GB", { day: "numeric", month: "short", year: "numeric", hour: "2-digit", minute: "2-digit" }) : "";
 };
+/* "Today", "Yesterday", "1 December", in the reader's own time zone */
+export const dayLabel = (ts) => {
+  const d = toDate(ts); if (!d) return "";
+  const now = new Date(), day = (x) => Date.UTC(x.getFullYear(), x.getMonth(), x.getDate()) / 864e5;
+  const ago = day(now) - day(d);
+  if (ago === 0) return "Today";
+  if (ago === 1) return "Yesterday";
+  return d.toLocaleDateString("en-GB", { day: "numeric", month: "long", ...(d.getFullYear() === now.getFullYear() ? {} : { year: "numeric" }) });
+};
 export const catLabel = (k) => (CATS.find((c) => c[0] === k) || [k, k || "News"])[1];
 export const nameOf = (u) => u?.displayName || (u?.email || "reader").split("@")[0];
 export const safeUrl = (u) => {
@@ -77,12 +86,26 @@ function pitch(seed) {
 }
 export const coverHTML = (a) =>
   `<div class="cover">${a.image ? `<img src="${esc(a.image)}" alt="" loading="lazy" referrerpolicy="no-referrer" onerror="this.remove()">` : `<div class="pitch">${pitch(a.id || a.title)}</div>`}</div>`;
+
+/* Photo for the reader pages. No photo, or one that fails to load: nothing is shown and the text takes the room (.pic removes itself).
+   Wikimedia serves the same photo in smaller sizes, so phones don't download the 960 px file for a thumbnail. */
+export const photoHTML = (a, { sizes = "100vw", eager = false } = {}) => {
+  const small = (w) => `${a.image.replace("/960px-", `/${w}px-`)} ${w}w`;
+  const set = /^https:\/\/[a-z]+\.wikimedia\.org\/[^\s,]+\/960px-[^\s,]+$/.test(a.image) ? ` srcset="${esc([330, 500, 960].map(small).join(", "))}" sizes="${sizes}"` : "";
+  return `<div class="cover"><img src="${esc(a.image)}"${set} alt="" ${eager ? 'fetchpriority="high"' : 'loading="lazy"'} referrerpolicy="no-referrer" onerror="this.srcset?this.removeAttribute('srcset'):this.closest('.pic').remove()"></div>`;
+};
+/* AI stories are written in Indonesian inside an English page: say so, for screen readers and browser translation */
+export const langOf = (a) => (a.generatedBy === "AI" ? ' lang="id"' : "");
 export const tagHTML = (a) =>
-  `<span class="tag">${esc(catLabel(a.category))}</span>${a.generatedBy === "AI" ? '<span class="tag ai">AI summary</span>' : ""}`;
-export const rowHTML = (a) => `<article class="row"><div>
-  <div class="meta">${tagHTML(a)}<time>${fmtDate(a.publishedAt || a.createdAt)}</time></div>
-  <h3><a href="article.html?id=${esc(a.id)}">${esc(a.title)}</a></h3><p>${esc(a.summary)}</p></div>
-  <a class="row-thumb" href="article.html?id=${esc(a.id)}" tabindex="-1" aria-hidden="true">${coverHTML(a)}</a></article>`;
+  `<span class="cat">${esc(catLabel(a.category))}</span>${a.generatedBy === "AI" ? '<span class="ai">AI summary</span>' : ""}`;
+export const rowHTML = (a, { wide = false, date = false } = {}) => {
+  const url = `article.html?id=${esc(a.id)}`;
+  wide = wide && !!a.image;
+  return `<article class="row${wide ? " wide" : ""}">
+  ${a.image ? `<a class="thumb pic" href="${url}" tabindex="-1" aria-hidden="true">${photoHTML(a, { sizes: wide ? "(max-width:900px) 100vw, 760px" : "(max-width:600px) 112px, 200px" })}</a>` : ""}
+  <div class="row-text"><div class="meta">${tagHTML(a)}${date ? `<time>${fmtDate(a.publishedAt || a.createdAt)}</time>` : ""}</div>
+  <h3${langOf(a)}><a href="${url}">${esc(a.title)}</a></h3><p${langOf(a)}>${esc(a.summary)}</p></div></article>`;
+};
 
 /* ---------- auth state ---------- */
 let user = null, admin = false, ready = false;
@@ -151,7 +174,7 @@ const AUTH_ERR = {
 export function mountChrome({ active = "" } = {}) {
   const catLinks = CATS.map(([k, l]) => `<a href="index.html?cat=${k}"${active === k ? ' aria-current="page"' : ""}>${l}</a>`).join("");
   $("#chrome-top").innerHTML = `
-  <header class="mast">
+  <header class="mast${active && active !== "discussion" ? " sticks" : ""}">
     <div class="wrap mast-in">
       <button class="burger" id="burger" aria-label="Open menu" aria-expanded="false" aria-controls="drawer"><span></span><span></span><span></span></button>
       <a class="logo" href="index.html" aria-label="FvcktheRules Journal home">FvcktheRules<i>Journal</i></a>
@@ -166,13 +189,13 @@ export function mountChrome({ active = "" } = {}) {
   </header>
   <div class="backdrop" id="backdrop"></div>
   <aside class="drawer" id="drawer" aria-label="Menu">
-    <div class="drawer-head"><strong style="font:900 1.6rem var(--head)">Menu</strong><button id="drawerClose">Close</button></div>
+    <div class="drawer-head"><strong>Menu</strong><button id="drawerClose">Close</button></div>
     <p class="dgroup first">Journal</p>
     <a class="dlink" href="index.html"${active === "latest" ? ' aria-current="page"' : ""}>Latest</a>
     ${CATS.map(([k, l]) => `<a class="dlink" href="index.html?cat=${k}"${active === k ? ' aria-current="page"' : ""}>${l}</a>`).join("")}
     <a class="dlink" href="discussion.html"${active === "discussion" ? ' aria-current="page"' : ""}>Discussion</a>
     <p class="dgroup">Main store · fucktherules.my.id</p>
-    ${MAIN_LINKS.map(([l, u]) => `<a class="dlink small" href="${u}">${l} ↗</a>`).join("")}
+    ${MAIN_LINKS.map(([l, u]) => `<a class="dlink small" href="${u}">${l}</a>`).join("")}
   </aside>
   <dialog id="authDlg" data-mode="signin"><div class="dlg">
     <div class="dlg-head"><h2>Join the conversation</h2><button class="btn ghost sm" id="authClose" aria-label="Close">Close</button></div>
@@ -192,6 +215,10 @@ export function mountChrome({ active = "" } = {}) {
   $("#chrome-bottom").innerHTML = `<footer class="foot"><div class="wrap foot-in">
     <div><b>FvcktheRules Journal</b><p>Football, Indonesia and street culture, written by the FvcktheRules team and by AI research that always shows its sources. AI summaries can be wrong. Check the sources on every story.</p></div>
     <nav aria-label="Main store">${MAIN_LINKS.map(([l, u]) => `<a href="${u}">${l}</a>`).join("")}</nav></div></footer>`;
+
+  /* on a phone the open section can sit outside the row: bring it into view */
+  const nav = $(".cats"), here = $('[aria-current="page"]', nav);
+  if (here) nav.scrollLeft = here.offsetLeft - 20;
 
   /* drawer */
   const drawer = $("#drawer"), back = $("#backdrop"), burger = $("#burger");
