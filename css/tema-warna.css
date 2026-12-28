@@ -58,3 +58,4 @@ body:has(.story-top){--atas:#ffd51c}
   .row .row-text{max-width:900px}
   .more .row,.more .row.wide{margin-inline:0;padding-inline:28px}
 }
+.more .row+.row{margin-top:0}

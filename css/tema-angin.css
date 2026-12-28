@@ -25,6 +25,7 @@ textarea{border-radius:22px}
 .row .thumb .cover,.row.wide .thumb .cover{aspect-ratio:128/158;border-radius:200px}
 .row h3,.row.wide h3{font:400 26px/1.1 var(--head);letter-spacing:-.01em;margin:4px 0 0}
 .row .meta{color:var(--muted)}
+.more .row+.row{margin-top:30px}
 .box h3{font-size:42px}
 .box{border-radius:28px}
 
