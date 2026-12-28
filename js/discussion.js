@@ -1,5 +1,5 @@
 import { db, F } from "./firebase.js";
-import { mountChrome, onAuth, getUser, getIsAdmin, openAuth, esc, fmtDateTime, nameOf, errBox, $ } from "./common.js";
+import { mountChrome, onAuth, getUser, getIsAdmin, openAuth, esc, fmtDateTime, nameOf, errBox, $ } from "./common.js?v=5";
 
 mountChrome({ active: "discussion" });
 const list = $("#posts");

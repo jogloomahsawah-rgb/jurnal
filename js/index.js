@@ -1,35 +1,56 @@
 import { db, F } from "./firebase.js";
-import { mountChrome, $, esc, fmtDate, catLabel, coverHTML, tagHTML, rowHTML, errBox } from "./common.js";
+import { mountChrome, $, esc, dayLabel, catLabel, photoHTML, langOf, tagHTML, rowHTML, errBox } from "./common.js?v=5";
 
 const cat = new URLSearchParams(location.search).get("cat");
 mountChrome({ active: cat || "latest" });
 document.title = (cat ? `${catLabel(cat)} — ` : "") + "FvcktheRules Journal";
 
-const feed = $("#feed");
+const feed = $("#feed"), top = $("#lead");
+const STEP = 14;
 
 async function load() {
   try {
     const snap = await F.getDocs(F.query(
       F.collection(db, "articles"), F.where("status", "==", "published"),
       F.orderBy("publishedAt", "desc"), F.limit(60)));
-    let items = snap.docs.map((d) => ({ id: d.id, ...d.data() }));
-    if (cat) items = items.filter((a) => a.category === cat);
-    render(items);
-  } catch (e) { console.error(e); feed.innerHTML = errBox(e); }
+    const all = snap.docs.map((d) => ({ id: d.id, ...d.data() }));
+    render(cat ? all.filter((a) => a.category === cat) : all, all);
+  } catch (e) { console.error(e); top.innerHTML = ""; feed.innerHTML = errBox(e); }
 }
 
-function render(items) {
-  const head = cat ? `<h1 class="page-title">${esc(catLabel(cat))}</h1><p class="page-sub">${items.length} ${items.length === 1 ? "story" : "stories"}, newest first.</p>` : "";
+function render(items, all) {
+  const title = `<h1 class="${cat ? "page-title" : "vh"}">${esc(cat ? catLabel(cat) : "Latest stories")}</h1>`;
   if (!items.length) {
-    feed.innerHTML = head + `<div class="empty"><strong>Nothing here yet</strong>New stories land after each research run and after an editor approves them. Check back soon.</div>`;
+    top.innerHTML = `<div class="wrap">${title}<p style="margin:0;padding-bottom:44px">No stories in this section yet.${all.length ? " Here is the latest from the other sections." : " Check back soon."}</p></div>`;
+    if (all.length) list(all);
     return;
   }
   const [lead, ...rest] = items;
-  feed.innerHTML = head + `
-    <a class="lead" href="article.html?id=${esc(lead.id)}">${coverHTML(lead)}
-      <div class="lead-body"><div class="meta">${tagHTML(lead)}<time>${fmtDate(lead.publishedAt)}</time></div>
-      <h2>${esc(lead.title)}</h2><p>${esc(lead.summary)}</p></div></a>
-    ${rest.map(rowHTML).join("")}`;
+  top.innerHTML = `<div class="wrap">${title}
+    <a class="lead" href="article.html?id=${esc(lead.id)}">${lead.image ? `<div class="pic">${photoHTML(lead, { sizes: "(max-width:900px) 100vw, 660px", eager: true })}</div>` : ""}
+      <div class="lead-body"><div class="meta">${tagHTML(lead)}<time>${dayLabel(lead.publishedAt)}</time></div>
+      <h2${langOf(lead)}>${esc(lead.title)}</h2><p${langOf(lead)}>${esc(lead.summary)}</p></div></a></div>`;
+  list(rest);
+}
+
+/* Day by day, a first batch and then more on request. The number shown is kept in the history entry, so Back returns to the same list. */
+function list(items) {
+  let shown = history.state?.shown || STEP;
+  const draw = () => {
+    let day = "", photos = 0;
+    feed.innerHTML = items.slice(0, shown).map((a) => {
+      const label = dayLabel(a.publishedAt || a.createdAt);
+      const head = label === day ? "" : `<h2 class="day">${esc((day = label))}</h2>`;
+      return head + rowHTML(a, { wide: !!a.image && photos++ % 4 === 2 });   // every fourth photo runs large
+    }).join("") + (items.length > shown ? `<button class="btn ghost more-btn" id="moreBtn">Show more stories</button>` : "");
+    $("#moreBtn")?.addEventListener("click", () => {
+      const from = shown; shown += STEP;
+      history.replaceState({ ...history.state, shown }, "");
+      draw();
+      feed.querySelectorAll(".row h3 a")[from]?.focus({ preventScroll: true });
+    });
+  };
+  draw();
 }
 
 async function side() {
