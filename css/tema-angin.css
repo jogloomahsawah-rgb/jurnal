@@ -1,9 +1,10 @@
 /* Tema ANGIN: terang dan ringan, huruf tipis besar, foto oval bergantian kiri kanan. */
 :root{--bg:#fff;--paper:#e4eff9;--ink:#14283c;--muted:#48617a;--line:rgba(20,40,60,.2);--aksen:#1379d2;--tombol:#1379d2;--cream:#fff;--r:40px;--r-lg:28px;--r-foto:28px;--teks:18px;--tepi:22px;--head:"Ysabeau",Georgia,sans-serif;--logo:var(--head);--body:"Ysabeau",system-ui,sans-serif;--tebal:300;--tebal-logo:500;--tebal-menu:400;--rapat:-.03em}
 @media (min-width:1000px){:root{--tepi:max(56px,calc((100vw - 1360px)/2))}}
-body{font-weight:500;font-variant-numeric:lining-nums}
+body{font-weight:500}
 textarea{border-radius:22px}
-.logo{letter-spacing:.03em}
+*{font-variant-numeric:lining-nums!important}
+.logo{font-size:20px;letter-spacing:.01em}
 .cats a,.cats a:hover,.auth-btn,.auth-btn:hover,.meta,.story-top .meta{font-size:16.5px}
 .page-title,.day,.more h2{font:italic 300 clamp(56px,7vw,92px)/1 var(--head);letter-spacing:-.04em;color:var(--aksen)}
 #lead .page-title{padding:0 0 18px;margin:0}
@@ -41,6 +42,7 @@ html:not(.ringkas) body:has(.story-top) .mast{background:transparent}
   .rows .row:nth-child(even) .meta,.more .row:nth-child(odd) .meta{justify-content:flex-end}
 }
 @media (min-width:1000px){
+  .logo{font-size:28px}
   .lead,.lead:has(.cover){display:grid;grid-template-columns:1.15fr 1fr;gap:56px;align-items:center;min-height:620px}
   .lead .pic{margin-right:0;align-self:stretch}
   .lead .pic>.cover{height:100%;min-height:620px;border-radius:0 0 340px 0}
