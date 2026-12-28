@@ -139,6 +139,7 @@ option{color:#000}
 .empty{padding:40px 0;color:var(--muted)}
 .empty strong{display:block;font:700 2.4rem/1 var(--head);color:var(--ink);margin-bottom:8px}
 .loading{padding:60px 0;font:400 1.7rem/1.1 var(--head)}
+.wrap.loading{padding-left:20px;padding-right:20px}
 
 /* dialogs */
 dialog{border:2px solid var(--ink);border-radius:28px;background:var(--bg);color:var(--ink);padding:0;width:min(520px,94vw);max-height:92vh}
