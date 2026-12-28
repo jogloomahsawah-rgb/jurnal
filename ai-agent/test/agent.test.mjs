@@ -67,6 +67,7 @@ test("pick: old, used and off-topic items are left out; politics never reaches t
 test("figures that are not in the source are caught", () => {
   const it = [{ title: "Chelsea 3–1", text: "Biaya 50,5 juta pada 27/12", date: "2026-12-27T10:00:00Z" }];
   assert.deepEqual(unsupportedFigures("Menang 1-3 pada 27 Desember 2026, biaya 50.5 juta, 2 gol", it, NOW), []);
+  assert.deepEqual(unsupportedFigures("1 Januari 2027", it, NOW), []);
   assert.deepEqual(unsupportedFigures("Skor 4-2, umur 24", it, NOW), ["2 4", "24"]);
 });
 
@@ -82,6 +83,16 @@ test("photos: only free JPEGs, credited; a namesake is refused; fallback is used
   assert.match(p.image, /Stamford/); assert.equal(p.imageCredit.src, p.image);
   const q = await findPhoto(a, SLOTS[3], used, () => {});
   assert.ok(q.image && q.image !== p.image, "the same photo is not used twice in a row");
+});
+
+test("photos: no island for a player's birthplace, no face next to a crime story", async () => {
+  reply.wiki = (t) => ({ query: { pages: [{ title: t, description: t === "Lombok" ? "Island in Indonesia" : t.includes("Pedro") ? "Football player" : "Football stadium", pageimage: t }] } });
+  reply.commons = (t) => info({ url: "https://upload.wikimedia.org/" + encodeURIComponent(t) });
+  const seen = (r) => r.imageCredit?.subject;
+  assert.notEqual(seen(await findPhoto(art({ photos: [{ title: "Lombok", kind: "place" }] }), SLOTS[3], new Set(), () => {})), "Lombok");
+  const ph = [{ title: "João Pedro", kind: "person" }];
+  assert.equal(seen(await findPhoto(art({ content: "João Pedro datang.", photos: ph }), SLOTS[3], new Set(), () => {})), "João Pedro");
+  assert.notEqual(seen(await findPhoto(art({ content: "João Pedro datang ke sidang pembunuhan.", photos: ph }), SLOTS[3], new Set(), () => {})), "João Pedro");
 });
 
 test("photos: no free photo leaves the drawn cover", async () => {

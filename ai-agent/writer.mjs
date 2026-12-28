@@ -10,11 +10,12 @@ Rules:
 - If nothing on the list fits the topic, or it only repeats a story already published, return skip = true with empty strings and lists. Otherwise skip = false and every field filled.
 - Say when it happened. Today is ${today} (Asia/Jakarta).
 - Neutral tone. Attribute claims to the outlet ("menurut BBC"). For politics: no opinion, no endorsement, no speculation, no loaded wording.
+- Never name a victim of a crime, a suspect who is not a public figure, or anyone under 18 in a crime or court story.
 - Write in your own words. Never copy sentences. No quotes longer than a few words.
 - content: Markdown, 90 to 260 words depending on how much the items say, with the sections "## Apa yang terjadi" and "## Kenapa penting" (translate the headings if the language is not Indonesian). Short items make a short brief. Do not pad.
 - title: max 110 characters. summary: one sentence, max 240 characters.
 - items: the numbers of the items you used (1 to 4).
-- photos: up to 3 exact titles of English Wikipedia articles whose main photo would suit this story, best first: the main person named in the items, then the stadium, city or building. kind is "person" or "place". For crime, death, illness, accidents or private people give places only.`;
+- photos: up to 3 exact titles of English Wikipedia articles whose main photo would suit this story, best first: the main person named in the items, then the stadium or building where it happened. Never a birthplace, home town or a city that is only mentioned. kind is "person" or "place". For crime, death, illness, accidents or private people give places only.`;
 
 const SCHEMA = {
   type: "OBJECT",
@@ -87,6 +88,7 @@ export function unsupportedFigures(text, items, now = new Date()) {
     const [y, m, day] = new Date(d).toLocaleDateString("en-CA", { timeZone: "Asia/Jakarta" }).split("-");
     return [y, m, day, String(+m), String(+day)];
   });
+  dates.push(String(+dates[0] + 1)); // "1 Januari 2027" written in December 2026
   const nums = (s) => String(s).replace(/[–—]/g, "-").match(/\d+(?:[.,:-]\d+)*/g) || [];
   // 3-1 and 1-3 are the same score, 1.5 and 1,5 the same figure
   const norm = (n) => (n.includes("-") ? n.split("-").sort().join("-") : n).replace(/[.,:-]/g, " ").trim();
