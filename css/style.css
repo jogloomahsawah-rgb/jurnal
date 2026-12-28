@@ -55,7 +55,7 @@ h1,h2,h3{font-family:var(--head);font-weight:800;line-height:.98;margin:0;letter
 /* covers: every story without a photo gets a different crop of the pitch */
 .cover{position:relative;background:repeating-linear-gradient(90deg,var(--turf) 0 44px,#173f2b 44px 88px);color:rgba(244,246,240,.55);overflow:hidden;aspect-ratio:16/10}
 .cover img,.cover .pitch,.cover svg{position:absolute;inset:0;width:100%;height:100%}
-.cover img{object-fit:cover}
+.cover img{object-fit:cover;object-position:50% 25%}
 .pitch *{vector-effect:non-scaling-stroke;stroke-width:2px}
 
 /* lead */
@@ -128,6 +128,10 @@ dialog::backdrop{background:rgba(5,16,10,.72)}
 .prose h3{font-size:1.6rem;margin:26px 0 8px}
 .prose p,.prose ul{margin:0 0 1.15em}
 .prose li{margin-bottom:.4em}
+.story .cover:has(img){aspect-ratio:16/10}
+.story .cover:has(+.credit){margin-bottom:8px}
+.credit{color:var(--muted);font-size:.85rem;margin:0 0 26px}
+.credit a{text-decoration:underline}
 .sources{margin-top:36px;padding-top:18px;border-top:2px solid var(--line)}
 .sources h2{font-size:1.9rem;margin-bottom:8px}
 .sources ul{margin:0;padding-left:1.1em}

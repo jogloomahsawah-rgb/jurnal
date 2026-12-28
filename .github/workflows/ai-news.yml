@@ -20,4 +20,10 @@ jobs:
         env:
           GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
           FIREBASE_SERVICE_ACCOUNT: ${{ secrets.FIREBASE_SERVICE_ACCOUNT }}
-          ARTICLE_LANG: Indonesian   # change to Indonesian if you want Indonesian articles
+          ARTICLE_LANG: Indonesian   # or English
+      # Deletes old stories only when "Hapus otomatis" is on in admin → Pengaturan. Otherwise it just prints the count.
+      - run: node cleanup.mjs
+        if: ${{ !cancelled() }}
+        working-directory: ai-agent
+        env:
+          FIREBASE_SERVICE_ACCOUNT: ${{ secrets.FIREBASE_SERVICE_ACCOUNT }}

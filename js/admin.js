@@ -165,7 +165,7 @@ async function renderSettings(p) {
   <p><button class="btn bib" id="saveSettings">Save settings</button></p>`;
   $("#saveSettings").addEventListener("click", async () => {
     const autoPublish = {}; $$("[data-auto]").forEach((c) => (autoPublish[c.dataset.auto] = c.checked));
-    try { await F.setDoc(F.doc(db, "settings", "news"), { agentEnabled: $("#agentOn").checked, autoPublish, updatedAt: F.serverTimestamp() }); toast("Settings saved"); }
+    try { await F.setDoc(F.doc(db, "settings", "news"), { agentEnabled: $("#agentOn").checked, autoPublish, updatedAt: F.serverTimestamp() }, { merge: true }); toast("Settings saved"); }
     catch (e) { toast("Could not save settings"); }
   });
 }
