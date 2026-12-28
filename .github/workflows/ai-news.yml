@@ -3,7 +3,12 @@ on:
   schedule:
     - cron: "0 23 * * *"   # 06:00 WIB
     - cron: "0 8 * * *"    # 15:00 WIB
-  workflow_dispatch: {}     # "Run workflow" button for a manual batch
+  workflow_dispatch:        # "Run workflow" button for a manual batch
+    inputs:
+      dry:
+        description: "Test only: write the stories to the log, save nothing"
+        type: boolean
+        default: false
 concurrency: ai-news
 jobs:
   batch:
@@ -21,9 +26,10 @@ jobs:
           GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
           FIREBASE_SERVICE_ACCOUNT: ${{ secrets.FIREBASE_SERVICE_ACCOUNT }}
           ARTICLE_LANG: Indonesian   # or English
+          DRY_RUN: ${{ inputs.dry || false }}
       # Deletes old stories only when "Hapus otomatis" is on in admin → Pengaturan. Otherwise it just prints the count.
       - run: node cleanup.mjs
-        if: ${{ !cancelled() }}
+        if: ${{ !cancelled() && !inputs.dry }}
         working-directory: ai-agent
         env:
           FIREBASE_SERVICE_ACCOUNT: ${{ secrets.FIREBASE_SERVICE_ACCOUNT }}

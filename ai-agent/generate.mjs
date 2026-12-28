@@ -8,7 +8,7 @@ import { findPhoto } from "./images.mjs";
 const tz = { timeZone: "Asia/Jakarta" };
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 
-export async function run(db, { key, lang = "Indonesian", pause = 5000, wait, now = new Date(), stamp = FieldValue, since = Timestamp } = {}) {
+export async function run(db, { key, lang = "Indonesian", pause = 5000, wait, now = new Date(), stamp = FieldValue, since = Timestamp, dry = false } = {}) {
   const cfg = (await db.doc("settings/news").get()).data() || {};
   if (cfg.agentEnabled === false) { console.log("Agent paused in admin settings."); return { made: 0, failed: 0 }; }
   const auto = { football: true, culture: true, world: false, indonesia: false, politics: false, ...(cfg.autoPublish || {}) };
@@ -35,15 +35,17 @@ export async function run(db, { key, lang = "Indonesian", pause = 5000, wait, no
       const photo = await findPhoto(art, slot, usedPhotos);
       if (art.doubts.length) console.log("  kept as draft, figures not in the sources:", art.doubts.join(", "));
       const publish = auto[slot.policy] === true && !art.doubts.length;
-      await db.collection("articles").add({
+      const doc = {
         title: art.title.slice(0, 160), category: slot.category, summary: art.summary.slice(0, 300), content: art.content,
         ...photo, sources: art.sources, status: publish ? "published" : "draft", source: "ai", generatedBy: "AI", model: art.model,
         author: "FvcktheRules AI", reviewed: false, topic: slot.policy, batchId,
         createdAt: stamp.serverTimestamp(), updatedAt: stamp.serverTimestamp(), publishedAt: publish ? stamp.serverTimestamp() : null,
-      });
+      };
+      if (dry) console.log(JSON.stringify({ title: doc.title, summary: doc.summary, content: doc.content, sources: doc.sources, image: doc.image, credit: doc.imageCredit, model: doc.model }, null, 1));
+      else await db.collection("articles").add(doc);
       art.sources.forEach((u) => usedLinks.add(u));
       (recentByCat[slot.category] ||= []).unshift(art.title);
-      made++; console.log(publish ? "published:" : "draft:", art.title, photo.image ? "[photo]" : "[no photo]");
+      made++; console.log(dry ? "test only, not saved:" : publish ? "published:" : "draft:", art.title, photo.image ? "[photo]" : "[no photo]");
     } catch (e) {
       const spent = e instanceof GeminiError && /no model available/.test(e.message);
       failed++; if (!spent || !why) why = e.message; // keep Google's own words for the final error
@@ -60,7 +62,7 @@ export async function run(db, { key, lang = "Indonesian", pause = 5000, wait, no
 
 if (import.meta.url === `file://${process.argv[1]}`) {
   if (!process.env.GEMINI_API_KEY) { console.error("Missing GEMINI_API_KEY"); process.exit(1); }
-  run(openDb(), { key: process.env.GEMINI_API_KEY, lang: process.env.ARTICLE_LANG }).then((r) => {
+  run(openDb(), { key: process.env.GEMINI_API_KEY, lang: process.env.ARTICLE_LANG, dry: process.env.DRY_RUN === "true" }).then((r) => {
     // a batch that saved nothing must show as failed, so GitHub sends a mail about it
     if (r.ok === false) { console.error(`::error::No article was saved. ${r.why}`); process.exit(1); }
     process.exit(0);

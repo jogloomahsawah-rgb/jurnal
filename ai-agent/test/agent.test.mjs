@@ -140,6 +140,14 @@ test("pages: robots.txt is followed, menus and scripts are dropped", async () =>
   assert.equal(Object.values(db.docs)[0].status, "published", "figures from the page count as sourced");
 });
 
+test("run: a broken reply from one model goes to the next; a test run saves nothing", async () => {
+  reply.feed = feedOK; reply.gemini = (u) => (u.includes(MODELS[0]) ? gem({ skip: false }) : gem(art()));
+  let db = fakeDb(), r = await run(db, { key: "k", pause: 0, now: NOW, stamp, since });
+  assert.equal(r.made, 1); assert.equal(Object.values(db.docs)[0].model, MODELS[1]);
+  db = fakeDb(); r = await run(db, { key: "k", pause: 0, now: NOW, stamp, since, dry: true });
+  assert.equal(r.made, 1); assert.equal(Object.values(db.docs).length, 0);
+});
+
 test("writer: cut-off reply is reported as such", async () => {
   reply.gemini = () => json({ candidates: [{ finishReason: "MAX_TOKENS", content: { parts: [{ text: '{"title":"a' }] } }] });
   await assert.rejects(writeBrief(SLOTS[3], [{ title: "a", text: "", link: "l", date: NOW, source: "s" }], [], { key: "k", lang: "Indonesian", now: NOW }), /MAX_TOKENS/);
