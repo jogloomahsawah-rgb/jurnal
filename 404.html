@@ -1,5 +1,10 @@
-<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Not found — FvcktheRules Journal</title>
+<!doctype html><html lang="en"><head>
+<script>
+(function(){var m=location.pathname.match(/^\/[^/]+\/[^/]+\/[^/]+\//);var A=location.origin+(m?m[0]:'/');window.__akar=A;var q=new URLSearchParams(location.search);window.__jalur='/'+(q.get('jalur')||'');
+var u=q.get('uji');if(q.get('bersih'))localStorage.removeItem('tema');if(q.get('simpan')||window.name.indexOf('t=')===0){if(!window.name)window.name='t='+q.get('simpan');var gi=Storage.prototype.getItem,si=Storage.prototype.setItem;Storage.prototype.setItem=function(k,v){if(k==='tema')window.name='t='+v;else si.call(this,k,v)};Storage.prototype.getItem=function(k){return k==='tema'?(window.name==='t=kosong'?null:window.name.slice(2)):k==='temaContoh'?q.get('contoh'):gi.call(this,k)}}
+var f=window.fetch;window.fetch=function(x,o){if(String(x).indexOf('/settings/tema')>0&&u){if(u==='gagal')return Promise.reject(new Error('uji'));return new Promise(function(r){setTimeout(function(){r(new Response(JSON.stringify({fields:{aktif:{stringValue:u.replace('lambat-','')}}}),{status:200}))},u.indexOf('lambat')===0?3000:300)})}return f.apply(this,arguments)};})();
+</script><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Not found — FvcktheRules Journal</title>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Big+Shoulders+Display:wght@700;900&family=Gaegu:wght@400;700&family=Inter:ital,wght@0,400;0,600;0,700;1,400&display=swap">
-<link rel="stylesheet" href="/css/style.css?v=6">
-<script src="/js/tema.js?v=1"></script></head><body class="lost" style="display:grid;place-content:center;min-height:100vh;text-align:center;padding:24px">
+<link rel="stylesheet" href="css/style.css?v=6">
+<script src="js/tema.js?v=1"></script></head><body class="lost" style="display:grid;place-content:center;min-height:100vh;text-align:center;padding:24px">
 <h1 style="font-size:clamp(4rem,18vw,9rem)">Offside</h1><p>That page does not exist.</p><p><a class="btn" href="/">Back to the Journal</a></p></body></html>
