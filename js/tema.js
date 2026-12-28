@@ -23,7 +23,7 @@
   function use(t, done) {
     H.dataset.tema = t;
     if (t === "default") return done && done();
-    var left = 2, hrefs = ["https://fonts.googleapis.com/css2?display=swap&family=" + FONT[t], "/css/tema.css?v=" + V, "/css/tema-" + t + ".css?v=" + V];
+    var left = 2, hrefs = ["https://fonts.googleapis.com/css2?display=swap&family=" + FONT[t], window.__akar + "css/tema.css?v=" + V, window.__akar + "css/tema-" + t + ".css?v=" + V];
     hrefs.forEach(function (h, i) {
       var l = D.createElement("link"); l.rel = "stylesheet"; l.href = h;
       if (i && done) l.onload = l.onerror = function () { if (!--left) done(); };
