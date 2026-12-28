@@ -1,1 +1,7 @@
-{ "name": "fvcktherules-journal-agent", "private": true, "type": "module", "dependencies": { "firebase-admin": "^12.0.0" } }
+{
+  "name": "fvcktherules-journal-agent",
+  "private": true,
+  "type": "module",
+  "scripts": { "test": "node --test", "check": "node check-sources.mjs" },
+  "dependencies": { "firebase-admin": "^12.0.0" }
+}

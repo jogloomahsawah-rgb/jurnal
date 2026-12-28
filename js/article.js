@@ -1,5 +1,5 @@
 import { db, F } from "./firebase.js";
-import { mountChrome, $, esc, fmtDate, fmtDateTime, md, coverHTML, tagHTML, rowHTML, safeUrl } from "./common.js";
+import { mountChrome, $, esc, fmtDate, fmtDateTime, md, coverHTML, creditHTML, tagHTML, rowHTML, safeUrl } from "./common.js";
 
 mountChrome({});
 const id = new URLSearchParams(location.search).get("id");
@@ -31,7 +31,7 @@ function render(a) {
     <h1>${esc(a.title)}</h1>
     <p class="stand">${esc(a.summary)}</p>
     <div class="byline">By ${esc(a.author || (isAI ? "FvcktheRules AI" : "FvcktheRules"))}${a.status !== "published" ? " — not published yet (only you can see this)" : ""}</div>
-    ${coverHTML(a)}
+    ${coverHTML(a)}${creditHTML(a)}
     <div class="prose">${md(a.content)}</div>
     ${isAI ? `<div class="notice" style="margin-top:28px"><strong>AI-generated summary.</strong> Written by AI from public reporting on ${esc(fmtDateTime(a.createdAt))}${a.reviewed ? ", then reviewed by an editor" : ""}. News changes fast, so check the sources below for the latest.</div>` : ""}
     ${sources.length ? `<section class="sources"><h2>Sources</h2><ul>${sources.map((u) => `<li><a href="${esc(u)}" target="_blank" rel="noopener noreferrer nofollow">${esc(host(u))}</a></li>`).join("")}</ul></section>` : ""}
