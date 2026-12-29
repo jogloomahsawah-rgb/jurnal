@@ -44,6 +44,10 @@ body:has(.story-top){--atas:#ffd51c}
 .post-label{font-size:32px}
 .foot{background:#ffd51c}
 .foot b{font-size:44px;font-weight:900;text-transform:uppercase}
+@media (min-width:760px){
+  .rows{margin-inline:calc(var(--tepi)*-1)}
+  .rows .row,.rows .row.wide{margin-inline:0}
+}
 @media (min-width:1000px){
   .logo{font-size:32px}
   #lead{height:min(calc(100svh - var(--tinggi)),760px);padding:0}
