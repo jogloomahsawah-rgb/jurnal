@@ -2,11 +2,21 @@
 // Needs env: GEMINI_API_KEY, FIREBASE_SERVICE_ACCOUNT (JSON). Optional: GEMINI_MODEL (comma-separated), ARTICLE_LANG.
 import { openDb, FieldValue, Timestamp } from "./db.mjs";
 import { SLOTS, loadFeeds, pick, enrich } from "./feeds.mjs";
-import { writeBrief, GeminiError } from "./writer.mjs";
+import { writeBrief, GeminiError, calls } from "./writer.mjs";
 import { findPhoto } from "./images.mjs";
 
 const tz = { timeZone: "Asia/Jakarta" };
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
+
+/** Adds this run's Gemini requests to settings/aiUsage (read by the quota page in admin). Days follow Google's reset, midnight Pacific. Never breaks a batch. */
+export async function saveUsage(db, now = new Date()) {
+  if (!calls.n) return;
+  try {
+    const day = now.toLocaleDateString("en-CA", { timeZone: "America/Los_Angeles" }), ref = db.doc("settings/aiUsage"), old = (await ref.get()).data() || {}, same = old.day === day;
+    await ref.set({ day, n: (same ? old.n || 0 : 0) + calls.n, failed: (same ? old.failed || 0 : 0) + calls.failed, at: +now });
+    calls.n = calls.failed = 0;
+  } catch (e) { console.error("usage not saved:", e.message); }
+}
 
 export async function run(db, { key, lang = "Indonesian", pause = 5000, wait, now = new Date(), stamp = FieldValue, since = Timestamp, dry = false } = {}) {
   const cfg = (await db.doc("settings/news").get()).data() || {};
@@ -54,6 +64,7 @@ export async function run(db, { key, lang = "Indonesian", pause = 5000, wait, no
     }
     await sleep(pause);
   }
+  if (!dry) await saveUsage(db, now);
   console.log(`Batch ${batchId}: ${made} articles saved, ${failed} failed.`);
   const empty = Object.values(feeds).every((f) => !f.length);
   if (empty) why = "every news feed is unreachable";

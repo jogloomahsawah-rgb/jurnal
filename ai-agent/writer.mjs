@@ -31,7 +31,8 @@ const SCHEMA = {
 
 export class GeminiError extends Error {}
 const dead = new Set(); // models that refused for the rest of this run
-export const resetModels = () => dead.clear();
+export const resetModels = () => { dead.clear(); calls.n = calls.failed = 0; };
+export const calls = { n: 0, failed: 0 }; // requests sent to Gemini in this run, for the quota page in admin
 
 /** The article in a reply, or an error that says what was wrong with it. */
 export function readReply(data) {
@@ -53,6 +54,7 @@ export async function askGemini(sys, user, key, wait = sleep) {
     if (dead.has(model)) continue;
     for (let i = 0; i < 3; i++) {
       let res, body;
+      calls.n++;
       try {
         res = await fetch(`${API}${model}:generateContent`, {
           method: "POST", signal: AbortSignal.timeout(90000),
@@ -63,10 +65,11 @@ export async function askGemini(sys, user, key, wait = sleep) {
           }),
         });
         body = await res.json().catch(() => ({}));
-      } catch (e) { last = `${model}: ${e.message}`; await wait(5000 * (i + 1)); continue; }
+      } catch (e) { calls.failed++; last = `${model}: ${e.message}`; await wait(5000 * (i + 1)); continue; }
       if (res.ok) {
         try { return { reply: readReply(body), model }; } catch (e) { last = `${model}: ${e.message}`; console.error("  gemini", last); break; } // a bad reply: let the next model try
       }
+      calls.failed++;
       const msg = String(body?.error?.message || "").split("\n")[0].slice(0, 300);
       last = `${model}: HTTP ${res.status} ${body?.error?.status || ""} ${msg}`;
       console.error("  gemini", last);
