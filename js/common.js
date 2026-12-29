@@ -214,7 +214,8 @@ export function mountChrome({ active = "" } = {}) {
 
   $("#chrome-bottom").innerHTML = `<footer class="foot"><div class="wrap foot-in">
     <div><b>FvcktheRules Journal</b><p>Football, Indonesia and street culture, written by the FvcktheRules team and by AI research that always shows its sources. AI summaries can be wrong. Check the sources on every story.</p></div>
-    <nav aria-label="Main store">${MAIN_LINKS.map(([l, u]) => `<a href="${u}">${l}</a>`).join("")}</nav></div></footer>`;
+    <nav aria-label="Main store">${MAIN_LINKS.map(([l, u]) => `<a href="${u}">${l}</a>`).join("")}</nav>
+    <a class="foot-powered" href="https://web.fucktherules.my.id/" target="_blank" rel="noopener" hidden><span>Powered by</span><img src="${MAIN}/logo-ftr.webp" alt="FucktheRules" width="225" height="330" loading="lazy"><b>Wfactory by FucktheRules</b></a></div></footer>`;
 
   /* on a phone the open section can sit outside the row: bring it into view */
   const nav = $(".cats"), here = $('[aria-current="page"]', nav);

@@ -1,0 +1,58 @@
+/* Tema LAPANG: foto selebar layar, latar putih, berita tanpa kotak, nama raksasa di paling bawah. */
+:root{--bg:#fff;--paper:#f4f4f4;--ink:#111;--muted:#666;--line:#ddd;--aksen:#111;--cream:#fff;--r:0;--r-lg:0;--head:"Inter Tight",system-ui,sans-serif;--logo:var(--head);--body:var(--head);--tebal:700;--tebal-logo:700;--tebal-menu:600;--rapat:-.03em}
+.logo{font-size:18px;letter-spacing:-.03em}
+.page-title,.more h2,.box h3{font-size:clamp(30px,4vw,48px);line-height:1.08}
+
+/* pembuka selebar layar, kepala menumpang di atas foto */
+body:has(#lead .lead .pic) #chrome-top{height:0}
+html:not(.ringkas) body:has(#lead .lead .pic) .mast{background:transparent;color:#fff}
+.lead:has(.pic){margin-inline:calc(var(--tepi)*-1);height:clamp(600px,92svh,790px);color:#fff;overflow:hidden}
+.lead .pic,.lead .pic>.cover{position:absolute;inset:0;aspect-ratio:auto}
+.lead .cover img{object-position:50% 20%}
+.lead .pic::after{content:"";position:absolute;inset:0;background:linear-gradient(rgba(0,0,0,.45) 0%,rgba(0,0,0,.08) 26%,rgba(0,0,0,.1) 48%,rgba(0,0,0,.62) 76%,rgba(0,0,0,.76) 100%)}
+.lead:has(.pic) .lead-body{position:absolute;left:var(--tepi);right:var(--tepi);bottom:26px;max-width:720px}
+.lead h2{font-size:clamp(34px,4.4vw,60px);line-height:1.03;margin:6px 0 16px}
+.lead p{display:none}
+.lead-body::after{content:"Read";display:inline-block;border:1px solid currentColor;padding:10px 18px;font-weight:500;font-size:15px}
+#lead .page-title{margin:0}
+#lead:has(.lead .pic) .page-title{position:absolute;z-index:2;top:128px;left:var(--tepi);color:#fff;font-size:20px}
+
+.day{font:700 15px/1.3 var(--body);letter-spacing:0;text-transform:uppercase;margin:0;padding:56px 0 18px}
+.rows{grid-template-columns:repeat(2,minmax(0,1fr));gap:34px 12px;grid-auto-flow:dense}
+.row{display:flex;flex-direction:column;gap:12px}
+.row .thumb{order:0;flex:none;width:100%}
+.row .thumb .cover{aspect-ratio:169/214}
+.row h3{font-size:15.5px;font-weight:600;line-height:1.3;letter-spacing:-.01em;margin:4px 0 0}
+.row .meta{color:var(--muted);font-size:13.5px}
+.row:not(:has(.thumb)){justify-content:space-between;background:var(--paper);padding:14px}
+.row:not(:has(.thumb)) .row-text{display:flex;flex-direction:column;justify-content:space-between;gap:28px}
+.row:not(:has(.thumb)) h3{font-size:clamp(18px,1.9vw,26px);line-height:1.14;letter-spacing:-.03em}
+.row.wide{grid-column:1/-1;display:flex;flex-direction:column;align-items:stretch;gap:12px}
+.row.wide .thumb .cover{aspect-ratio:16/10}
+.row.wide h3{font-size:22px;font-weight:700;letter-spacing:-.025em;line-height:1.15}
+
+.story h1{font-size:clamp(36px,5vw,62px);line-height:1.04}
+.story-top .meta{color:var(--muted)}
+.story-top,.story-top.over{padding:22px 0 26px}
+.prose h2,.sources h2{font-size:26px;line-height:1.15}
+.stand{font-size:19px}
+@media (max-width:760px){.story .pic{margin-inline:-20px}.credit{padding-inline:20px}}
+.more .col{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:28px 12px}
+.more h2{grid-column:1/-1;font-size:24px;margin:0}
+.more .row+.row{margin:0}
+@media (max-width:760px){.more .col{grid-template-columns:repeat(2,minmax(0,1fr))}.more .meta time{display:none}.more .meta .ai::after{content:none}}
+.post-label{font-size:24px}
+.foot{padding-bottom:12px;text-align:center;overflow:hidden}
+.foot-in{justify-content:center}
+.foot-in>div{flex:0 0 100%}
+.foot b{font-size:20px;font-weight:700;letter-spacing:-.03em}
+.foot p{margin-inline:auto;color:var(--muted)}
+.foot nav{justify-content:center}
+.foot::after{content:"FVCKTHERULES";display:block;font:700 13.2vw/.95 var(--head);letter-spacing:-.04em;text-indent:-.04em;margin-top:34px;white-space:nowrap}
+@media (min-width:1000px){
+  .rows{grid-template-columns:repeat(4,minmax(0,1fr));gap:44px 16px}
+  .row.wide{grid-column:span 2}
+  .row.wide .thumb .cover{aspect-ratio:349/214}
+  .row.wide .row-text{flex:none}
+  .lead:has(.pic) .lead-body{bottom:44px}
+}

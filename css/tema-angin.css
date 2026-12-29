@@ -1,0 +1,56 @@
+/* Tema ANGIN: terang dan ringan, huruf tipis besar, foto oval bergantian kiri kanan. */
+:root{--bg:#fff;--paper:#e4eff9;--ink:#14283c;--muted:#48617a;--line:rgba(20,40,60,.2);--aksen:#1379d2;--tombol:#1379d2;--cream:#fff;--r:40px;--r-lg:28px;--r-foto:28px;--teks:18px;--tepi:22px;--head:"Ysabeau",Georgia,sans-serif;--logo:var(--head);--body:"Ysabeau",system-ui,sans-serif;--tebal:300;--tebal-logo:500;--tebal-menu:400;--rapat:-.03em}
+@media (min-width:1000px){:root{--tepi:max(56px,calc((100vw - 1360px)/2))}}
+body{font-weight:500}
+textarea{border-radius:22px}
+*{font-variant-numeric:lining-nums!important}
+.logo{font-size:20px;letter-spacing:.01em}
+.cats a,.cats a:hover,.auth-btn,.auth-btn:hover,.meta,.story-top .meta{font-size:16.5px}
+.page-title,.day,.more h2{font:italic 300 clamp(56px,7vw,92px)/1 var(--head);letter-spacing:-.04em;color:var(--aksen)}
+#lead .page-title{padding:0 0 18px;margin:0}
+
+.lead .pic{margin-inline:calc(var(--tepi)*-1);position:relative}
+.lead .pic>.cover{aspect-ratio:auto;height:430px;border-radius:0}
+.lead .pic::after{content:"";position:absolute;left:0;right:0;bottom:-1px;height:92px;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 390 91' preserveAspectRatio='none'%3E%3Cpath fill='%23fff' d='M0 52C70 8 128 6 196 38S322 88 390 30V91H0Z'/%3E%3C/svg%3E") 0 0/100% 100%}
+.lead-body{padding-top:18px}
+.lead .meta{color:var(--muted)}
+.lead h2{font-size:clamp(46px,14vw,55px);line-height:.98;letter-spacing:-.045em;margin:10px 0 0}
+.lead p{display:none}
+
+.day{padding:58px 0 0}
+.group:first-child .day{font-size:0;padding:14px 0 0;line-height:0}
+.row,.row.wide{display:grid;grid-template-columns:128px minmax(0,1fr);gap:20px;align-items:center;margin-top:30px}
+.row .thumb,.row.wide .thumb{order:0}
+.row:not(:has(.thumb)){grid-template-columns:1fr}
+.row .thumb .cover,.row.wide .thumb .cover{aspect-ratio:128/158;border-radius:200px}
+.row h3,.row.wide h3{font:400 26px/1.1 var(--head);letter-spacing:-.01em;margin:4px 0 0}
+.row .meta{color:var(--muted)}
+.more .row+.row{margin-top:30px}
+.box h3{font-size:42px}
+.box{border-radius:28px}
+
+.story-top,.story-top.over{background:linear-gradient(#9cccf6,#e4eff9 70%,#fff);padding:30px 0 40px;margin-top:calc(var(--tinggi)*-1);padding-top:calc(var(--tinggi) + 18px)}
+html:not(.ringkas) body:has(.story-top) .mast{background:transparent}
+.story h1{font-size:clamp(46px,6vw,76px);line-height:1;letter-spacing:-.045em}
+.stand{font-size:23px;line-height:1.35}
+.prose h2,.sources h2{font-size:38px;color:var(--aksen);font-style:italic}
+.post-label{font-size:34px}
+.foot{background:#d3e6f7}
+.foot b{font:italic 300 clamp(50px,8vw,96px)/1 var(--head);letter-spacing:-.04em;color:var(--aksen);display:block}
+@media (max-width:999px){
+  .rows .row:nth-child(even):has(.thumb),.more .row:nth-child(odd):has(.thumb){grid-template-columns:minmax(0,1fr) 128px;text-align:right}
+  .rows .row:nth-child(even):has(.thumb) .thumb,.more .row:nth-child(odd):has(.thumb) .thumb{order:2}
+  .rows .row:nth-child(even):has(.thumb) .meta,.more .row:nth-child(odd):has(.thumb) .meta{justify-content:flex-end}
+}
+@media (min-width:1000px){
+  .logo{font-size:28px}
+  .lead,.lead:has(.cover){display:grid;grid-template-columns:1.15fr 1fr;gap:56px;align-items:center;min-height:620px}
+  .lead .pic{margin-right:0;align-self:stretch}
+  .lead .pic>.cover{height:100%;min-height:620px;border-radius:0 0 340px 0}
+  .lead .pic::after{display:none}
+  .lead h2{font-size:clamp(60px,5.6vw,88px)}
+  .lead p{display:block;margin-top:22px;font-size:20px;color:var(--muted)}
+  .rows{grid-template-columns:1fr 1fr;column-gap:60px}
+  .row,.row.wide{grid-column:auto;grid-template-columns:190px minmax(0,1fr);gap:28px;margin-top:40px}
+  .row h3,.row.wide h3{font-size:36px}
+}
