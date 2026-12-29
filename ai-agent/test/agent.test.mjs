@@ -5,7 +5,7 @@ import { unsupportedFigures, writeBrief, resetModels, MODELS } from "../writer.m
 import { readFile, findPhoto } from "../images.mjs";
 import { readRetention, expired, KEEP_NEWEST } from "../retention.mjs";
 import { cleanup } from "../cleanup.mjs";
-import { run } from "../generate.mjs";
+import { run, saveUsage } from "../generate.mjs";
 
 const NOW = new Date("2026-12-28T04:00:00Z"), DAY = 86400e3;
 const stamp = { serverTimestamp: () => NOW }, since = { fromDate: (d) => d };
@@ -16,7 +16,7 @@ const rss = (...i) => `<?xml version="1.0"?><rss><channel><title>Feed</title>${i
 function fakeDb(docs = {}) {
   const db = {
     docs, commits: [],
-    doc: (p) => ({ path: p, get: async () => ({ data: () => docs[p] }) }),
+    doc: (p) => ({ path: p, get: async () => ({ data: () => docs[p] }), set: async (v) => { docs[p] = v; } }),
     batch: () => { const d = []; return { delete: (r) => d.push(r.path), commit: async () => { db.commits.push(d.length); d.forEach((p) => delete docs[p]); } }; },
     collection: (c) => {
       const all = (f = () => true) => { const l = Object.entries(docs).filter(([k, v]) => k.startsWith(c + "/") && f(v)).map(([k, v]) => ({ id: k.split("/")[1], data: () => v })); return { docs: l, size: l.length }; };
@@ -157,6 +157,16 @@ test("run: a broken reply from one model goes to the next; a test run saves noth
   assert.equal(r.made, 1); assert.equal(Object.values(db.docs)[0].model, MODELS[1]);
   db = fakeDb(); r = await run(db, { key: "k", pause: 0, now: NOW, stamp, since, dry: true });
   assert.equal(r.made, 1); assert.equal(Object.values(db.docs).length, 0);
+});
+
+test("usage: Gemini requests are counted per Pacific day, a test run and a broken database change nothing", async () => {
+  reply.feed = feedOK; reply.gemini = (u) => (u.includes(MODELS[0]) ? json({ error: { message: "not found" } }, 404) : gem(art()));
+  const db = fakeDb({ "settings/aiUsage": { day: "2026-12-27", n: 5, failed: 1 } }), go = (o) => { resetModels(); reply.feed = feedOK; return run(o.db || db, { key: "k", pause: 0, now: NOW, stamp, since, ...o }); };
+  await go({}); const u = db.docs["settings/aiUsage"];
+  assert.deepEqual([u.day, u.n, u.failed], ["2026-12-27", 7, 2], "11:00 WIB is still the 27th in California");
+  const fresh = fakeDb({ "settings/aiUsage": { day: "2026-12-01", n: 99, failed: 9 } }); await go({ db: fresh }); assert.equal(fresh.docs["settings/aiUsage"].n, 2);
+  const test = fakeDb(); await go({ db: test, dry: true }); assert.deepEqual(test.docs, {});
+  await saveUsage({ doc: () => { throw new Error("down"); } }, NOW);
 });
 
 test("writer: cut-off reply is reported as such", async () => {
