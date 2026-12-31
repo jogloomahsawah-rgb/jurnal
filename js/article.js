@@ -1,5 +1,5 @@
 import { db, F } from "./firebase.js";
-import { mountChrome, $, esc, fmtDate, fmtDateTime, md, photoHTML, langOf, tagHTML, rowHTML, safeUrl } from "./common.js?v=7";
+import { mountChrome, $, esc, fmtDate, fmtDateTime, md, photoHTML, langOf, tagHTML, rowHTML, safeUrl } from "./common.js?v=8";
 
 mountChrome({});
 const id = new URLSearchParams(location.search).get("id");

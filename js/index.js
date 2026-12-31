@@ -1,5 +1,5 @@
 import { db, F } from "./firebase.js";
-import { mountChrome, $, esc, dayLabel, catLabel, photoHTML, langOf, tagHTML, rowHTML, errBox } from "./common.js?v=7";
+import { mountChrome, $, esc, dayLabel, catLabel, photoHTML, langOf, tagHTML, rowHTML, errBox } from "./common.js?v=8";
 
 const cat = new URLSearchParams(location.search).get("cat");
 mountChrome({ active: cat || "latest" });
