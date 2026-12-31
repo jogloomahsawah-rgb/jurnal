@@ -48,7 +48,7 @@ export async function run(db, { key, lang = "Indonesian", pause = 5000, wait, no
       const doc = {
         title: art.title.slice(0, 160), category: slot.category, summary: art.summary.slice(0, 300), content: art.content,
         ...photo, sources: art.sources, status: publish ? "published" : "draft", source: "ai", generatedBy: "AI", model: art.model,
-        author: "FvcktheRules AI", reviewed: false, topic: slot.policy, batchId,
+        author: "Gloriam AI", reviewed: false, topic: slot.policy, batchId,
         createdAt: stamp.serverTimestamp(), updatedAt: stamp.serverTimestamp(), publishedAt: publish ? stamp.serverTimestamp() : null,
       };
       if (dry) console.log(JSON.stringify({ title: doc.title, summary: doc.summary, content: doc.content, sources: doc.sources, image: doc.image, credit: doc.imageCredit, model: doc.model }, null, 1));

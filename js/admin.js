@@ -131,7 +131,7 @@ function renderDiscussion(p) {
   <form id="postForm" novalidate style="max-width:720px;margin-bottom:26px">
     <label class="f">Heading (optional)<input id="pLabel" maxlength="80" placeholder="Update, 25 September"></label>
     <label class="f">Message<textarea id="pContent" maxlength="1500" placeholder="New drop is coming. What do you think about the design?"></textarea></label>
-    <label class="f">Image link (optional)<input id="pImage" type="url" placeholder="https://fucktherules.my.id/images/…"></label>
+    <label class="f">Image link (optional)<input id="pImage" type="url" placeholder="https://gloriam.id/images/…"></label>
     <p class="err" id="pErr" role="alert"></p><button class="btn bib" type="submit">Publish post</button></form>
   <h2 style="font-size:2rem;margin-bottom:6px">Posts</h2>` +
     (posts.length ? posts.map((x) => `<div class="arow" data-id="${esc(x.id)}"><div>
@@ -147,7 +147,7 @@ function renderDiscussion(p) {
     const content = $("#pContent").value.trim(), image = safeUrl($("#pImage").value.trim());
     if (!content) return ($("#pErr").textContent = "Write a message first.");
     try {
-      await F.addDoc(F.collection(db, "posts"), { label: $("#pLabel").value.trim(), content, image, author: "FvcktheRules", status: "published", pinned: false, createdAt: F.serverTimestamp() });
+      await F.addDoc(F.collection(db, "posts"), { label: $("#pLabel").value.trim(), content, image, author: "Gloriam", status: "published", pinned: false, createdAt: F.serverTimestamp() });
       toast("Post published"); go("discussion");
     } catch (err) { $("#pErr").textContent = "Could not publish: " + (err.code || err.message); }
   });
@@ -239,7 +239,7 @@ function openEditor(a) {
     const title = $("#eTitle").value.trim(), content = $("#eBody").value.trim();
     if (!title || !content) return ($("#eErr").textContent = "Title and story are required.");
     const data = {
-      title, category: $("#eCat").value, author: $("#eAuthor").value.trim() || "FvcktheRules", summary: $("#eSum").value.trim(),
+      title, category: $("#eCat").value, author: $("#eAuthor").value.trim() || "Gloriam", summary: $("#eSum").value.trim(),
       content, image: safeUrl($("#eImg").value.trim()), sources: $("#eSrc").value.split("\n").map((s) => safeUrl(s.trim())).filter(Boolean),
       updatedAt: F.serverTimestamp(),
     };

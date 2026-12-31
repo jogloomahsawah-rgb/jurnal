@@ -108,7 +108,7 @@ export function pick(slot, feeds, used, now = Date.now()) {
 }
 
 /* ---------- text of the linked page: feeds carry one sentence, which is too thin to write from ---------- */
-const UA = { "user-agent": "Mozilla/5.0 (compatible; FvcktheRulesJournal/1.0; +https://jurnal-fucktherules.my.id)" };
+const UA = { "user-agent": "Mozilla/5.0 (compatible; GloriamJournal/1.0; +https://jurnal.gloriam.id)" };
 const robots = new Map();
 /** Follows robots.txt for "*" (longest rule wins). An unreadable robots.txt counts as no. */
 export function robotsAllow(txt, path) {

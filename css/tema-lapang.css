@@ -48,7 +48,7 @@ html:not(.ringkas) body:has(#lead .lead .pic) .mast{background:transparent;color
 .foot b{font-size:20px;font-weight:700;letter-spacing:-.03em}
 .foot p{margin-inline:auto;color:var(--muted)}
 .foot nav{justify-content:center}
-.foot::after{content:"FVCKTHERULES";display:block;font:700 13.2vw/.95 var(--head);letter-spacing:-.04em;text-indent:-.04em;margin-top:34px;white-space:nowrap}
+.foot::after{content:"GLORIAM";display:block;font:700 13.2vw/.95 var(--head);letter-spacing:-.04em;text-indent:-.04em;margin-top:34px;white-space:nowrap}
 @media (min-width:1000px){
   .rows{grid-template-columns:repeat(4,minmax(0,1fr));gap:44px 16px}
   .row.wide{grid-column:span 2}

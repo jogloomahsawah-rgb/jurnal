@@ -40,7 +40,7 @@ const reactBtns = (p) => TYPES.map(([t, e]) =>
 
 function postHTML(p) {
   return `<article class="post" data-id="${esc(p.id)}">
-    <header><span class="avatar" aria-hidden="true">F</span><div><strong>FvcktheRules</strong><span class="tag">Admin</span>${p.pinned ? '<span class="tag ai">Pinned</span>' : ""}<time>${fmtDateTime(p.createdAt)}</time></div></header>
+    <header><span class="avatar" aria-hidden="true">F</span><div><strong>Gloriam</strong><span class="tag">Admin</span>${p.pinned ? '<span class="tag ai">Pinned</span>' : ""}<time>${fmtDateTime(p.createdAt)}</time></div></header>
     ${p.label ? `<h2 class="post-label">${esc(p.label)}</h2>` : ""}
     <p class="post-text">${esc(p.content)}</p>
     ${p.image ? `<img class="post-img" src="${esc(p.image)}" alt="" loading="lazy" referrerpolicy="no-referrer" onerror="this.remove()">` : ""}

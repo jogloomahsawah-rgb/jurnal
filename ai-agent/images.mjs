@@ -1,7 +1,7 @@
 // One free photo per story: the main photo of a Wikipedia article, taken only when Wikimedia Commons
 // lists it under a free licence. Press photos from the news sites are never used.
 import { plain } from "./feeds.mjs";
-const UA = { "user-agent": "FvcktheRulesJournal/1.0 (https://jurnal-fucktherules.my.id)", accept: "application/json" };
+const UA = { "user-agent": "GloriamJournal/1.0 (https://jurnal.gloriam.id)", accept: "application/json" };
 const FREE = /^(cc0|cc[ -]by([ -]sa)?[ -]\d(\.\d)?|public domain|pd\b)/i;
 
 async function api(host, params) {

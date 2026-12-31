@@ -3,7 +3,7 @@ import { mountChrome, $, esc, dayLabel, catLabel, photoHTML, langOf, tagHTML, ro
 
 const cat = new URLSearchParams(location.search).get("cat");
 mountChrome({ active: cat || "latest" });
-document.title = (cat ? `${catLabel(cat)} — ` : "") + "FvcktheRules Journal";
+document.title = (cat ? `${catLabel(cat)} — ` : "") + "Gloriam Journal";
 
 const feed = $("#feed"), top = $("#lead");
 const STEP = 14;
@@ -19,7 +19,7 @@ async function load() {
 }
 
 /* first real word of the title, drawn big behind the photo in the Warna theme */
-const word = (t) => (String(t).match(/\p{L}{3,}/u) || ["FTR"])[0];
+const word = (t) => (String(t).match(/\p{L}{3,}/u) || ["GLRM"])[0];
 
 function render(items, all) {
   const title = `<h1 class="${cat ? "page-title" : "vh"}">${esc(cat ? catLabel(cat) : "Latest stories")}</h1>`;
@@ -69,7 +69,7 @@ async function side() {
       terrace = `<div class="box"><h3>From the terrace</h3><p>${esc(txt.length > 200 ? txt.slice(0, 200) + "…" : txt)}</p><a class="btn sm" href="discussion.html">Join the discussion</a></div>`;
     }
   } catch {}
-  $("#side").innerHTML = terrace + `<div class="box turf"><h3>The store</h3><p>Limited runs, pre-orders and the archive live on the main site.</p><a class="btn bib sm" href="https://fucktherules.my.id/">Visit FvcktheRules</a></div>`;
+  $("#side").innerHTML = terrace + `<div class="box turf"><h3>The store</h3><p>Limited runs, pre-orders and the archive live on the main site.</p><a class="btn bib sm" href="https://gloriam.id/">Visit Gloriam</a></div>`;
 }
 
 load(); side();

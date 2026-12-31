@@ -31,7 +31,7 @@ function creditHTML(a) {
 }
 
 function render(a) {
-  document.title = `${a.title} — FvcktheRules Journal`;
+  document.title = `${a.title} — Gloriam Journal`;
   const isAI = a.generatedBy === "AI";
   const sources = (a.sources || []).map(safeUrl).filter(Boolean);
   const minutes = Math.max(1, Math.round(String(a.content || "").split(/\s+/).length / 200));
@@ -42,7 +42,7 @@ function render(a) {
     <div class="col">
     ${a.image ? `<figure class="pic">${photoHTML(a, { sizes: "(max-width:700px) 100vw, 660px", eager: true })}${creditHTML(a)}</figure>` : ""}
     <p class="stand"${langOf(a)}>${esc(a.summary)}</p>
-    <div class="byline"><span>By ${esc(a.author || (isAI ? "FvcktheRules AI" : "FvcktheRules"))}${a.status !== "published" ? " — not published yet (only you can see this)" : ""}</span><span>${minutes} min read</span></div>
+    <div class="byline"><span>By ${esc(a.author || (isAI ? "Gloriam AI" : "Gloriam"))}${a.status !== "published" ? " — not published yet (only you can see this)" : ""}</span><span>${minutes} min read</span></div>
     <div class="prose"${langOf(a)}>${md(a.content)}</div>
     ${isAI ? `<div class="notice"><strong>AI-generated summary.</strong> Written by AI from public reporting on ${esc(fmtDateTime(a.createdAt))}${a.reviewed ? ", then reviewed by an editor" : ""}. News changes fast, so check the sources below for the latest.</div>` : ""}
     ${sources.length ? `<section class="sources"><h2>Sources</h2><ul>${sources.map((u) => `<li><a href="${esc(u)}" target="_blank" rel="noopener noreferrer nofollow">${esc(host(u))}</a></li>`).join("")}</ul></section>` : ""}

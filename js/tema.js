@@ -1,7 +1,7 @@
-/* Tema jurnal: Default, Warna, Angin, Lapang. Pilihannya satu data di toko: settings/tema {aktif}, diubah dari admin.
-   Default = css/style.css apa adanya. Tidak terbaca atau kosong = Default. Tema lain menumpuk css/tema.css dan css/tema-<nama>.css. */
+/* Tema jurnal: Hitam Putih, Ceria, Warna, Angin, Lapang. Pilihannya satu data di toko: settings/tema {aktif}, diubah dari admin.
+   default = Hitam Putih: css/style.css + css/tema-hitamputih.css. ceria = css/style.css apa adanya. Tidak terbaca atau kosong = default. Tema lain menumpuk css/tema.css dan css/tema-<nama>.css. */
 (function () {
-  var D = document, H = D.documentElement, V = "1", ALL = ["default", "warna", "angin", "lapang"];
+  var D = document, H = D.documentElement, V = "2", ALL = ["default", "ceria", "warna", "angin", "lapang"];
   var FONT = {
     warna: "Onest:wght@400;500;600;700&family=Big+Shoulders+Display:wght@800;900",
     angin: "Ysabeau:ital,wght@0,300;0,400;0,500;0,600;0,700;1,300",
@@ -22,7 +22,8 @@
 
   function use(t, done) {
     H.dataset.tema = t;
-    if (t === "default") return done && done();
+    if (t === "ceria") return done && done();
+    if (t === "default") return D.write('<link rel="stylesheet" href="/css/tema-hitamputih.css?v=' + V + '">');   // hanya terjadi saat halaman dimuat: tidak pernah jadi tujuan pergantian (lihat bawah)
     var left = 2, hrefs = ["https://fonts.googleapis.com/css2?display=swap&family=" + FONT[t], "/css/tema.css?v=" + V, "/css/tema-" + t + ".css?v=" + V];
     hrefs.forEach(function (h, i) {
       var l = D.createElement("link"); l.rel = "stylesheet"; l.href = h;
@@ -52,6 +53,6 @@
     .then(function (d) {
       var t = valid(d.fields && d.fields.aktif && d.fields.aktif.stringValue);
       set("localStorage", "tema", t);
-      if (first && t !== now) use(t, show); else show();
+      if (first && t !== now) { var hp = D.querySelector('link[href*="tema-hitamputih"]'); if (hp) hp.remove(); use(t, show); } else show();
     }).catch(show);
 })();

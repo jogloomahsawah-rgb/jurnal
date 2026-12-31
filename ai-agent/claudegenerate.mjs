@@ -30,7 +30,7 @@ const SLOTS = [
   { policy: "politics", category: "indonesia", topic: "Indonesian politics: government, parliament and policy developments of the last 24 hours" },
 ];
 
-const SYSTEM = `You are the research desk of FvcktheRules Journal, an independent football and street-culture publication from Indonesia.
+const SYSTEM = `You are the research desk of Gloriam Journal, an independent football and street-culture publication from Indonesia.
 Task: use web search to find the most recent, well-reported development for the topic, then write ONE short news brief in ${LANG}.
 Rules:
 - Only use facts you found in search results. Never invent names, scores, quotes or dates. If the newest reliable item is older than 3 days, or you cannot verify it, return {"skip": true}.
@@ -103,7 +103,7 @@ async function main() {
       await db.collection("articles").add({
         title: art.title.slice(0, 160), category: slot.category, summary: art.summary.slice(0, 300), content: art.content,
         image: "", sources: art.sources, status: publish ? "published" : "draft", source: "ai", generatedBy: "AI", model: MODEL,
-        author: "FvcktheRules AI", reviewed: false, topic: slot.policy, batchId,
+        author: "Gloriam AI", reviewed: false, topic: slot.policy, batchId,
         createdAt: FieldValue.serverTimestamp(), updatedAt: FieldValue.serverTimestamp(), publishedAt: publish ? FieldValue.serverTimestamp() : null,
       });
       (recentByCat[slot.category] ||= []).push(art.title);
