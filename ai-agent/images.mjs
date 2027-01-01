@@ -52,7 +52,7 @@ export async function* photosOf(title, kind) {
     const r = await commons({ generator: "search", gsrnamespace: "6", gsrlimit: "20", gsrsearch: `${by} filemime:image/jpeg` });
     for (const x of (r.query?.pages || []).sort((a, b) => a.index - b.index)) {
       const year = plain(x.imageinfo?.[0]?.extmetadata?.DateTimeOriginal?.value).match(/\b(1[89]|20)\d\d\b/)?.[0];
-      const f = !(year < 2005) && found(x); // no archive photo next to today's news
+      const f = !(year < 2005) && x.imageinfo?.[0]?.width >= 960 && found(x); // no archive photos or small files next to today's news
       if (f) yield f;
     }
   }
