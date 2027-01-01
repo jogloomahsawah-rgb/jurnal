@@ -113,11 +113,21 @@ test("photos: a popular team has more than one; repeats only when all are taken;
   const a = art({ photos: [{ title: "Football Association of Indonesia", kind: "team" }, { title: "Indonesia national football team", kind: "team" }] });
   for (let i = 0; i < 4; i++) { const p = await findPhoto(a, slot, used, () => {}); names.push(p.image.split("/").pop()); assert.equal(p.imageCredit.subject, "Indonesia national football team"); }
   assert.deepEqual(names, ["Main.jpg", "A.jpg", "B.jpg", "Main.jpg"]);
-  assert.ok(calls.includes('deepcat:"Indonesia football" intitle:"Indonesia" -women -basketball -baloncesto filemime:image/jpeg'));
+  assert.ok(calls.includes('deepcat:"Indonesia football" intitle:"Indonesia" -concert -women -basketball -baloncesto filemime:image/jpeg'));
 });
 
 test("photos: no free photo leaves the drawn cover", async () => {
   assert.deepEqual(await findPhoto(art(), SLOTS[3], new Set(), () => {}), { image: "" });
+});
+
+test("photos: a stadium gets photos of itself, not of a show that was held there", async () => {
+  const base = globalThis.fetch, file = (t, index) => ({ title: `File:${t}.jpg`, index, ...info({ url: `https://upload.wikimedia.org/${t}.jpg` }).query.pages[0] });
+  globalThis.fetch = async (u, o) => (new URL(u).searchParams.get("generator") === "search"
+    ? json({ query: { pages: [file("BTS performing at MetLife Stadium", 1), file("Stadion MetLife", 3), file("MetLife Stadium 2026", 2)] } }) : String(u).includes("wikidata") ? json({}) : base(u, o));
+  reply.wiki = (t) => ({ query: { pages: [{ title: t, description: "Stadium in New Jersey", pageprops: { wikibase_item: "Q2" } }] } });
+  const slot = { category: "football", photos: ["MetLife Stadium"] }, used = new Set(), got = [];
+  for (let i = 0; i < 2; i++) got.push((await findPhoto(art({ photos: [] }), slot, used, () => {})).image.split("/").pop());
+  assert.deepEqual(got, ["MetLife Stadium 2026.jpg", "Stadion MetLife.jpg"]);
 });
 
 test("photos: waits when Wikimedia is busy, and a refusal never counts as 'no photo found'", async () => {
