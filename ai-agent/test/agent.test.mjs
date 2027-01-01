@@ -134,8 +134,8 @@ test("hand-picked photos: only free files, on stories that exist; the text stays
   const page = (n, lic) => ({ title: `File:${n}`, ...info({ url: `https://upload.wikimedia.org/${n}`, lic }).query.pages[0] });
   reply.commons = (t) => { assert.equal(t, "File:A b.jpg|File:Press.jpg"); return { query: { pages: [page("A b.jpg"), page("Press.jpg", "Fair use")] } }; };
   const db = fakeDb({ "articles/x": { title: "T", image: "" }, "articles/y": { title: "U", image: "old" } });
-  assert.equal(await setPhotos(db, { x: "A b.jpg", y: "Press.jpg", gone: "A b.jpg" }, stamp, () => {}), 2);
-  const a = db.docs["articles/x"]; assert.equal(a.title, "T"); assert.match(a.image, /A b/); assert.equal(a.imageCredit.src, a.image);
+  assert.equal(await setPhotos(db, { x: "A b.jpg | Anfield", y: "Press.jpg", gone: "A b.jpg" }, stamp, () => {}), 2);
+  const a = db.docs["articles/x"]; assert.equal(a.title, "T"); assert.match(a.image, /A b/); assert.equal(a.imageCredit.src, a.image); assert.equal(a.imageCredit.subject, "Anfield");
   assert.equal(db.docs["articles/y"].image, "old"); assert.equal(db.docs["articles/gone"], undefined);
 });
 

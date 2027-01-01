@@ -10,7 +10,7 @@ on:
         type: boolean
         default: false
       foto:
-        description: 'Only put these photos on stories, write no news: {"article id": "Commons file name.jpg"}'
+        description: 'Only put these photos on stories, write no news: {"article id": "Commons file name.jpg | what it shows"}'
         type: string
 concurrency: ai-news
 jobs:
