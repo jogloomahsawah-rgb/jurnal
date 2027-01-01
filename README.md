@@ -56,7 +56,7 @@ Ubah URL-nya di `js/common.js` (konstanta `MAIN_LINKS`).
 3. Tab **Actions → AI news batch → Run workflow** untuk tes manual. Cek tab **AI review** di admin.
 4. Bahasa artikel: ubah `ARTICLE_LANG` di `.github/workflows/ai-news.yml` (`English` atau `Indonesian`).
 
-Cara kerja: `feeds.mjs` membaca RSS media, `writer.mjs` menulis ringkasan dengan Gemini gratis (tanpa Google Search), `images.mjs` mencari foto berlisensi bebas di Wikimedia Commons, `cleanup.mjs` menghapus berita AI lama kalau dinyalakan di admin → Pengaturan. Kalau satu batch tidak menghasilkan berita, job di tab Actions jadi merah dan menampilkan pesan aslinya.
+Cara kerja: `feeds.mjs` membaca RSS media, `writer.mjs` menulis ringkasan dengan Gemini gratis (tanpa Google Search), `images.mjs` mencari foto berlisensi bebas di Wikimedia Commons (banyak foto per klub, pemain, atau timnas, jadi berita populer tidak kosong), `set-photos.mjs` memasang foto pilihan sendiri lewat isian **foto** di Run workflow, `cleanup.mjs` menghapus berita AI lama kalau dinyalakan di admin → Pengaturan. Kalau satu batch tidak menghasilkan berita, job di tab Actions jadi merah dan menampilkan pesan aslinya.
 
 Catatan: satu batch = paling banyak 10 penulisan, dua kali sehari. Politik selalu masuk **draft** kecuali kamu menyalakannya di Settings. GitHub bisa menunda cron beberapa menit, dan menonaktifkan jadwal jika repo publik tidak ada aktivitas 60 hari (aktifkan lagi lewat tab Actions).
 
