@@ -9,6 +9,9 @@ on:
         description: "Test only: write the stories to the log, save nothing"
         type: boolean
         default: false
+      foto:
+        description: 'Only put these photos on stories, write no news: {"article id": "Commons file name.jpg"}'
+        type: string
 concurrency: ai-news
 jobs:
   batch:
@@ -20,7 +23,14 @@ jobs:
         with: { node-version: 20 }
       - run: npm install --no-audit --no-fund
         working-directory: ai-agent
+      - run: node set-photos.mjs
+        if: ${{ inputs.foto }}
+        working-directory: ai-agent
+        env:
+          FOTO: ${{ inputs.foto }}
+          FIREBASE_SERVICE_ACCOUNT: ${{ secrets.FIREBASE_SERVICE_ACCOUNT }}
       - run: node generate.mjs
+        if: ${{ !inputs.foto }}
         working-directory: ai-agent
         env:
           GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
@@ -29,7 +39,7 @@ jobs:
           DRY_RUN: ${{ inputs.dry || false }}
       # Deletes old stories only when "Hapus otomatis" is on in admin → Pengaturan. Otherwise it just prints the count.
       - run: node cleanup.mjs
-        if: ${{ !cancelled() && !inputs.dry }}
+        if: ${{ !cancelled() && !inputs.dry && !inputs.foto }}
         working-directory: ai-agent
         env:
           FIREBASE_SERVICE_ACCOUNT: ${{ secrets.FIREBASE_SERVICE_ACCOUNT }}

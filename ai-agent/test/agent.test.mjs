@@ -6,6 +6,7 @@ import { readFile, findPhoto } from "../images.mjs";
 import { readRetention, expired, KEEP_NEWEST } from "../retention.mjs";
 import { cleanup } from "../cleanup.mjs";
 import { run, saveUsage } from "../generate.mjs";
+import { setPhotos } from "../set-photos.mjs";
 
 const NOW = new Date("2026-12-28T04:00:00Z"), DAY = 86400e3;
 const stamp = { serverTimestamp: () => NOW }, since = { fromDate: (d) => d };
@@ -16,7 +17,7 @@ const rss = (...i) => `<?xml version="1.0"?><rss><channel><title>Feed</title>${i
 function fakeDb(docs = {}) {
   const db = {
     docs, commits: [],
-    doc: (p) => ({ path: p, get: async () => ({ data: () => docs[p] }), set: async (v) => { docs[p] = v; } }),
+    doc: (p) => ({ path: p, get: async () => ({ data: () => docs[p] }), set: async (v) => { docs[p] = v; }, update: async (v) => { Object.assign(docs[p], v); } }),
     batch: () => { const d = []; return { delete: (r) => d.push(r.path), commit: async () => { db.commits.push(d.length); d.forEach((p) => delete docs[p]); } }; },
     collection: (c) => {
       const all = (f = () => true) => { const l = Object.entries(docs).filter(([k, v]) => k.startsWith(c + "/") && f(v)).map(([k, v]) => ({ id: k.split("/")[1], data: () => v })); return { docs: l, size: l.length }; };
@@ -95,8 +96,37 @@ test("photos: no island for a player's birthplace, no face next to a crime story
   assert.notEqual(seen(await findPhoto(art({ content: "João Pedro datang ke sidang pembunuhan.", photos: ph }), SLOTS[3], new Set(), () => {})), "João Pedro");
 });
 
+test("photos: a popular team has more than one; repeats only when all are taken; no archive photos, no federation portraits", async () => {
+  const base = globalThis.fetch, file = (n, i, year = "2024-05-01") => ({ index: i, ...info({ url: `https://upload.wikimedia.org/${n}.jpg` }).query.pages[0], n, year });
+  globalThis.fetch = async (u, o) => {
+    const q = new URL(u).searchParams;
+    if (String(u).includes("www.wikidata.org")) return json({ claims: { P373: [{ mainsnak: { datavalue: { value: "Indonesia football" } } }] } });
+    if (q.get("generator") !== "search") return base(u, o);
+    calls.push(q.get("gsrsearch"));
+    const pages = q.get("gsrsearch").startsWith("deepcat") ? [file("B", 2), file("A", 1), file("Old", 3, "1951")] : [];
+    pages.forEach((p) => { p.imageinfo[0].extmetadata.DateTimeOriginal = { value: p.year }; });
+    return json({ query: { pages } });
+  };
+  reply.wiki = (t) => ({ query: { pages: [{ title: t, description: t.includes("Association") ? "Football governing body" : "Men's football team", pageimage: "Main.jpg", pageprops: { wikibase_item: "Q1" } }] } });
+  reply.commons = () => info({ url: "https://upload.wikimedia.org/Main.jpg" });
+  const slot = { category: "football", photos: [] }, used = new Set(), names = [];
+  const a = art({ photos: [{ title: "Football Association of Indonesia", kind: "team" }, { title: "Indonesia national football team", kind: "team" }] });
+  for (let i = 0; i < 4; i++) { const p = await findPhoto(a, slot, used, () => {}); names.push(p.image.split("/").pop()); assert.equal(p.imageCredit.subject, "Indonesia national football team"); }
+  assert.deepEqual(names, ["Main.jpg", "A.jpg", "B.jpg", "Main.jpg"]);
+  assert.ok(calls.includes('deepcat:"Indonesia football" intitle:Indonesia -women filemime:image/jpeg'));
+});
+
 test("photos: no free photo leaves the drawn cover", async () => {
   assert.deepEqual(await findPhoto(art(), SLOTS[3], new Set(), () => {}), { image: "" });
+});
+
+test("hand-picked photos: only free files, on stories that exist; the text stays", async () => {
+  const page = (n, lic) => ({ title: `File:${n}`, ...info({ url: `https://upload.wikimedia.org/${n}`, lic }).query.pages[0] });
+  reply.commons = (t) => { assert.equal(t, "File:A b.jpg|File:Press.jpg"); return { query: { pages: [page("A b.jpg"), page("Press.jpg", "Fair use")] } }; };
+  const db = fakeDb({ "articles/x": { title: "T", image: "" }, "articles/y": { title: "U", image: "old" } });
+  assert.equal(await setPhotos(db, { x: "A b.jpg", y: "Press.jpg", gone: "A b.jpg" }, stamp, () => {}), 2);
+  const a = db.docs["articles/x"]; assert.equal(a.title, "T"); assert.match(a.image, /A b/); assert.equal(a.imageCredit.src, a.image);
+  assert.equal(db.docs["articles/y"].image, "old"); assert.equal(db.docs["articles/gone"], undefined);
 });
 
 const feedOK = { cnnSport: rss(item("Chelsea menang 3-1 atas Coventry", "https://cnn.id/1", "Joao Pedro hattrick.")) };

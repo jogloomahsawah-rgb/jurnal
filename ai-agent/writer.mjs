@@ -15,14 +15,14 @@ Rules:
 - content: Markdown, 90 to 260 words depending on how much the items say, with the sections "## Apa yang terjadi" and "## Kenapa penting" (translate the headings if the language is not Indonesian). Short items make a short brief. Do not pad.
 - title: max 110 characters. summary: one sentence, max 240 characters.
 - items: the numbers of the items you used (1 to 4).
-- photos: up to 3 exact titles of English Wikipedia articles whose main photo would suit this story, best first: the main person named in the items, then the stadium or building where it happened. Never a birthplace, home town or a city that is only mentioned. kind is "person" or "place". For crime, death, illness, accidents or private people give places only.`;
+- photos: up to 3 exact titles of English Wikipedia articles whose photos would suit this story, best first: the main person named in the items, then the club or national team it is about (for a federation, its national team), then the stadium or building where it happened. Never a birthplace, home town or a city that is only mentioned. kind is "person", "team" or "place". For crime, death, illness, accidents or private people give places only; a football injury is none of these, give the player.`;
 
 const SCHEMA = {
   type: "OBJECT",
   properties: {
     skip: { type: "BOOLEAN" }, title: { type: "STRING" }, summary: { type: "STRING" }, content: { type: "STRING" },
     items: { type: "ARRAY", items: { type: "INTEGER" } },
-    photos: { type: "ARRAY", items: { type: "OBJECT", properties: { title: { type: "STRING" }, kind: { type: "STRING", enum: ["person", "place"] } }, required: ["title", "kind"] } },
+    photos: { type: "ARRAY", items: { type: "OBJECT", properties: { title: { type: "STRING" }, kind: { type: "STRING", enum: ["person", "team", "place"] } }, required: ["title", "kind"] } },
   },
   // everything is required: with only "skip" required the lite models leave the rest out
   required: ["skip", "items", "title", "summary", "content", "photos"],
