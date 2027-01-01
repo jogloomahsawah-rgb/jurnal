@@ -28,8 +28,8 @@ export function readFile(page) {
 const INFO = { prop: "imageinfo", iiprop: "url|mime|size|extmetadata", iiurlwidth: "960", iiextmetadatafilter: "LicenseShortName|LicenseUrl|Artist|DateTimeOriginal" };
 const commons = (q) => api("commons.wikimedia.org", { action: "query", ...q, ...INFO });
 
-// the word that tells this subject from others, for file names: "AFC Ajax" -> Ajax, "Indonesia national football team" -> Indonesia
-const keyword = (title) => (title.match(/\p{L}{3,}/gu) || []).find((w) => !/^(the|afc|national|football|association|club|stadium|stadion)$/i.test(w)) || title;
+// the name to look for in file names: "AFC Ajax" -> Ajax, "Newcastle United F.C." -> Newcastle United (Newcastle alone is the city)
+const keyword = (title) => (title.match(/\p{L}{3,}( (United|City))?/gu) || []).find((w) => !/^(the|afc|national|football|association|club|stadium|stadion)$/i.test(w)) || title;
 
 /** Free Commons files by name, as { "A.jpg": { image, imageCredit } }. Files that are not free or not a large JPEG are left out. */
 export async function filesByName(names) {
@@ -37,9 +37,10 @@ export async function filesByName(names) {
   return Object.fromEntries(pages.map((p) => [String(p.title).replace(/^File:/, ""), readFile(p)]).filter(([, f]) => f));
 }
 
-/** Free photos of one Wikipedia subject, best first: the main photo of the article, then photos named after the subject
-    in its Commons category, then photos tagged as showing it. Later steps are only asked when the earlier ones are used up. */
-export async function* photosOf(title) {
+/** Free photos of one Wikipedia subject, best first: the main photo of the article, then photos named after the subject in its
+    Commons category, then photos tagged as showing it (for a person the tagged ones first, a category also holds childhood photos).
+    Later steps are only asked when the earlier ones are used up. */
+export async function* photosOf(title, kind) {
   const d = await api("en.wikipedia.org", { action: "query", titles: title, redirects: "1", prop: "pageimages|description|pageprops", piprop: "name", pilicense: "free", ppprop: "disambiguation|wikibase_item" });
   const p = d.query?.pages?.[0];
   if (!p || p.missing || p.pageprops?.disambiguation !== undefined) return;
@@ -55,11 +56,14 @@ export async function* photosOf(title) {
       if (f) yield f;
     }
   }
+  const tagged = `haswbstatement:P180=${id}`;
+  if (kind === "person") yield* search(tagged);
   const claim = await api("www.wikidata.org", { action: "wbgetclaims", entity: id, property: "P373" });
   const cat = claim.claims?.P373?.[0]?.mainsnak?.datavalue?.value;
-  const men = /wom[ae]n/i.test(p.title + p.description) ? "" : " -women"; // a men's team category also holds its women's matches
-  if (cat) yield* search(`deepcat:"${cat}" intitle:${keyword(p.title)}${men}`);
-  yield* search(`haswbstatement:P180=${id}`);
+  // the category of a men's team or a club also holds its women's and basketball matches
+  const not = /wom[ae]n/i.test(p.title + p.description) ? "" : " -women -basketball -baloncesto";
+  if (cat) yield* search(`deepcat:"${cat}" intitle:"${keyword(p.title)}"${not}`);
+  if (kind !== "person") yield* search(tagged);
 }
 
 const PERSON_OK = { football: /football|soccer|coach|manager|referee|player|sport/i, culture: /./, indonesia: /indonesia|politic|president|minister|business|econom|general|governor/i };
@@ -80,7 +84,7 @@ export async function findPhoto(art, slot, used, log = console.log) {
     // a person must be named in the story itself, so a namesake never ends up as its photo
     if (s.kind === "person" && !text.includes(s.title.replace(/\s*\(.*\)$/, "").split(" ").pop().toLowerCase())) continue;
     try {
-      for await (const f of photosOf(s.title)) {
+      for await (const f of photosOf(s.title, s.kind)) {
         if (s.kind === "person" && !(PERSON_OK[slot.category] || /./).test(f.about)) break;
         if (s.kind === "team" && !TEAM.test(f.about)) break;
         if (s.kind === "place" && slot.category !== "indonesia" && !VENUE.test(f.about)) break;

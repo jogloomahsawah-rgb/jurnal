@@ -113,7 +113,7 @@ test("photos: a popular team has more than one; repeats only when all are taken;
   const a = art({ photos: [{ title: "Football Association of Indonesia", kind: "team" }, { title: "Indonesia national football team", kind: "team" }] });
   for (let i = 0; i < 4; i++) { const p = await findPhoto(a, slot, used, () => {}); names.push(p.image.split("/").pop()); assert.equal(p.imageCredit.subject, "Indonesia national football team"); }
   assert.deepEqual(names, ["Main.jpg", "A.jpg", "B.jpg", "Main.jpg"]);
-  assert.ok(calls.includes('deepcat:"Indonesia football" intitle:Indonesia -women filemime:image/jpeg'));
+  assert.ok(calls.includes('deepcat:"Indonesia football" intitle:"Indonesia" -women -basketball -baloncesto filemime:image/jpeg'));
 });
 
 test("photos: no free photo leaves the drawn cover", async () => {

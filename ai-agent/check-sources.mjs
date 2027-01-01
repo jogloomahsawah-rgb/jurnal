@@ -12,7 +12,7 @@ for (const s of SLOTS) { const p = pick(s, feeds, new Set()); if (!p.length) thi
 // the subjects of popular stories must have several photos, else their stories end up without one
 for (const t of new Set([...SLOTS.flatMap((s) => s.photos), "Indonesia national football team", "Persib Bandung", "Persebaya Surabaya", "Real Madrid CF", "Endrick (footballer, born 2006)", "Bojan Hodak", "Maarten Paes", "Prabowo Subianto"])) {
   const got = [];
-  try { for await (const f of photosOf(t)) if (!got.includes(f.image) && got.push(f.image) === 4) break; } catch (e) { console.log(`error ${t}: ${e.message}`); }
+  try { for await (const f of photosOf(t, /born|Hodak|Paes|Prabowo/.test(t) && "person")) if (!got.includes(f.image) && got.push(f.image) === 4) break; } catch (e) { console.log(`error ${t}: ${e.message}`); }
   console.log(`PHOTO ${t} | ${got.length} | ${got.join(" ")}`);
 }
 if (thin > SLOTS.length / 2) { console.error("::error::More than half of the topics have no fresh items"); process.exit(1); }

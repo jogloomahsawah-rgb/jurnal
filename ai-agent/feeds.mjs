@@ -39,7 +39,7 @@ export const SLOTS = [
     photos: ["Santiago Bernabéu Stadium", "Johan Cruyff Arena"] },
   { policy: "football", category: "football", topic: "Indonesia national team (Timnas) and PSSI news",
     feeds: ["detikBola", "cnnSport"], match: /\b(timnas|pssi|garuda|erick thohir|naturalisasi|aff|sea games)\b/i,
-    photos: ["Indonesia national football team", "Gelora Bung Karno Stadium", "Jakarta International Stadium"] },
+    photos: ["Gelora Bung Karno Stadium", "Jakarta International Stadium"] },
   { policy: "football", category: "football", topic: "International football: national teams, qualifiers, AFC and world tournaments",
     feeds: ["bbc", "sky", "cnnSport", "detikBola"], match: /\b(world cup|piala dunia|afcon|africa cup|asian cup|piala asia|afc|fifa|qualif\w+|kualifikasi|nations league|national team|copa america|euro 20\d\d|international)\b/i,
     photos: ["MetLife Stadium", "Estadio Azteca"] },
