@@ -25,6 +25,8 @@ export function readFile(page) {
   return { image: src, imageCredit: { src, author: (plain(m.Artist?.value) || "Unknown author").slice(0, 90), license, licenseUrl, page: i.descriptionurl } };
 }
 
+// a football story about someone born on an island must not get a photo of the island
+const VENUE = /stadium|arena|venue|sports|football ground/i;
 const INFO = { prop: "imageinfo", iiprop: "url|mime|size|extmetadata", iiurlwidth: "960", iiextmetadatafilter: "LicenseShortName|LicenseUrl|Artist|DateTimeOriginal" };
 const commons = (q) => api("commons.wikimedia.org", { action: "query", ...q, ...INFO });
 
@@ -48,9 +50,14 @@ export async function* photosOf(title, kind) {
   const main = p.pageimage && found((await commons({ titles: `File:${p.pageimage}` })).query?.pages?.[0]);
   if (main) yield main;
   const id = p.pageprops?.wikibase_item; if (!id) return;
+  // at a stadium people also hold concerts and press events: take files named after the place itself, not what happened there
+  const own = VENUE.test(p.description) && new RegExp(`^File:\\W*((stadion|stadium|estadio|estádio|stadio|stade|inside|interior|aerial)\\b|${keyword(p.title)})`, "i");
+  // the category of a men's team or a club also holds its women's and basketball matches
+  const not = " -concert" + (/wom[ae]n/i.test(p.title + p.description) ? "" : " -women -basketball -baloncesto");
   async function* search(by) {
-    const r = await commons({ generator: "search", gsrnamespace: "6", gsrlimit: "20", gsrsearch: `${by} filemime:image/jpeg` });
+    const r = await commons({ generator: "search", gsrnamespace: "6", gsrlimit: "20", gsrsearch: `${by}${not} filemime:image/jpeg` });
     for (const x of (r.query?.pages || []).sort((a, b) => a.index - b.index)) {
+      if (own && !own.test(x.title)) continue;
       const year = plain(x.imageinfo?.[0]?.extmetadata?.DateTimeOriginal?.value).match(/\b(1[89]|20)\d\d\b/)?.[0];
       const f = !(year < 2005) && x.imageinfo?.[0]?.width >= 960 && found(x); // no archive photos or small files next to today's news
       if (f) yield f;
@@ -60,15 +67,11 @@ export async function* photosOf(title, kind) {
   if (kind === "person") yield* search(tagged);
   const claim = await api("www.wikidata.org", { action: "wbgetclaims", entity: id, property: "P373" });
   const cat = claim.claims?.P373?.[0]?.mainsnak?.datavalue?.value;
-  // the category of a men's team or a club also holds its women's and basketball matches
-  const not = /wom[ae]n/i.test(p.title + p.description) ? "" : " -women -basketball -baloncesto";
-  if (cat) yield* search(`deepcat:"${cat}" intitle:"${keyword(p.title)}"${not}`);
+  if (cat) yield* search(`deepcat:"${cat}" intitle:"${keyword(p.title)}"`);
   if (kind !== "person") yield* search(tagged);
 }
 
 const PERSON_OK = { football: /football|soccer|coach|manager|referee|player|sport/i, culture: /./, indonesia: /indonesia|politic|president|minister|business|econom|general|governor/i };
-// a football story about someone born on an island must not get a photo of the island
-const VENUE = /stadium|arena|venue|sports|football ground/i;
 const TEAM = /team|club/i; // a federation has portraits of its officials, not match photos
 // no faces next to a story about a crime or a death
 const GRIM = /pembunuhan|dibunuh|penganiayaan|pemerkosaan|perkosa|pelecehan|pencabulan|kekerasan seksual|bunuh diri|meninggal|tewas|jenazah|murder|killed|died|suicide|rape/i;
