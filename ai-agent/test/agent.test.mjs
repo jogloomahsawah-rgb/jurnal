@@ -120,6 +120,16 @@ test("photos: no free photo leaves the drawn cover", async () => {
   assert.deepEqual(await findPhoto(art(), SLOTS[3], new Set(), () => {}), { image: "" });
 });
 
+test("photos: waits when Wikimedia is busy, and a refusal never counts as 'no photo found'", async () => {
+  const base = globalThis.fetch; let n = 0;
+  globalThis.fetch = async (u, o) => (String(u).includes("wikipedia") && ++n < 3 ? new Response(n === 1 ? "slow down" : '{"error":{"code":"cirrussearch-too-busy-error"}}', { status: n === 1 ? 429 : 200, headers: { "retry-after": "0.01" } }) : base(u, o));
+  reply.wiki = (t) => ({ query: { pages: [{ title: t, description: "Football stadium", pageimage: "S.jpg" }] } });
+  assert.ok((await findPhoto(art({ photos: [] }), SLOTS[3], new Set(), () => {})).image); assert.equal(n, 3);
+  const log = []; globalThis.fetch = async () => json({ error: { code: "internal_api_error" } });
+  await findPhoto(art({ photos: [] }), { category: "football", photos: ["Anfield"] }, new Set(), (...a) => log.push(a.join(" ")));
+  assert.match(log[0], /Anfield.*internal_api_error/);
+});
+
 test("hand-picked photos: only free files, on stories that exist; the text stays", async () => {
   const page = (n, lic) => ({ title: `File:${n}`, ...info({ url: `https://upload.wikimedia.org/${n}`, lic }).query.pages[0] });
   reply.commons = (t) => { assert.equal(t, "File:A b.jpg|File:Press.jpg"); return { query: { pages: [page("A b.jpg"), page("Press.jpg", "Fair use")] } }; };

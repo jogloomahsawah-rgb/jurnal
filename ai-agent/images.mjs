@@ -6,14 +6,14 @@ const FREE = /^(cc0|cc[ -]by([ -]sa)?[ -]\d(\.\d)?|public domain|pd\b)/i;
 
 async function api(host, params) {
   const u = `https://${host}/w/api.php?${new URLSearchParams({ format: "json", formatversion: "2", ...params })}`;
-  const ask = () => fetch(u, { headers: UA, signal: AbortSignal.timeout(20000) });
-  let r = await ask();
-  for (let i = 0; r.status === 429 && i < 3; i++) { // Wikimedia says how long to wait
-    await new Promise((ok) => setTimeout(ok, 1000 * Math.min(60, (+r.headers.get("retry-after") || 20) + 1)));
-    r = await ask();
+  for (let i = 0; ; i++) {
+    const r = await fetch(u, { headers: UA, signal: AbortSignal.timeout(20000) });
+    const d = r.ok ? await r.json() : null;
+    if (d && !d.error) return d;
+    const busy = r.status === 429 || /busy|ratelimited/.test(d?.error?.code);
+    if (!busy || i === 3) throw new Error(`${host} ${d?.error?.code || `HTTP ${r.status}`}`);
+    await new Promise((ok) => setTimeout(ok, 1000 * Math.min(60, (+r.headers.get("retry-after") || 10) + 1))); // Wikimedia says how long
   }
-  if (!r.ok) throw new Error(`${host} HTTP ${r.status}`);
-  return r.json();
 }
 
 export function readFile(page) {
